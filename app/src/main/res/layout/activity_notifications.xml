@@ -38,6 +38,22 @@
             android:textSize="20sp"
             android:textStyle="bold" />
 
+        <FrameLayout
+            android:id="@+id/btnTopBell"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:background="@drawable/bg_pill_gray">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_notifications"
+                app:tint="@color/primary" />
+        </FrameLayout>
+
     </RelativeLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -51,7 +67,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:paddingHorizontal="20dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="24dp">
 
             <TextView
                 android:layout_width="wrap_content"

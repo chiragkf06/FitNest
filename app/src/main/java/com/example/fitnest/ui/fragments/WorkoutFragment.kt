@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.fitnest.MainActivity
 import com.example.fitnest.R
 import com.example.fitnest.databinding.FragmentWorkoutBinding
 import com.example.fitnest.model.WorkoutCategory
@@ -64,6 +65,10 @@ class WorkoutFragment : Fragment() {
         displayWorkouts(gymWorkouts)
 
         setupTabs()
+
+        binding.btnBack.setOnClickListener {
+            (activity as? MainActivity)?.selectNavigationTab(R.id.nav_home)
+        }
 
         binding.btnNotifications.setOnClickListener {
             val intent = Intent(requireContext(), NotificationsActivity::class.java)

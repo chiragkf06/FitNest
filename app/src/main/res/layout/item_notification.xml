@@ -4,17 +4,17 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    android:background="@drawable/bg_pill_white"
+    android:background="@drawable/bg_card_notification"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:padding="14dp">
 
-    <!-- Notification Icon in pill/circle -->
+    <!-- Notification Icon in circular light-green badge -->
     <FrameLayout
         android:id="@+id/layoutNotifIconBg"
         android:layout_width="44dp"
         android:layout_height="44dp"
-        android:background="@drawable/bg_badge_green">
+        android:background="@drawable/bg_circle_green_light">
 
         <ImageView
             android:id="@+id/ivNotifIcon"

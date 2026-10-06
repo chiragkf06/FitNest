@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.fitnest.MainActivity
 import com.example.fitnest.R
 import com.example.fitnest.databinding.FragmentLeaderboardBinding
 import com.example.fitnest.model.LeaderboardUser
@@ -33,6 +34,10 @@ class LeaderboardFragment : Fragment() {
 
         setupTabs()
         setupRankingsList()
+
+        binding.btnBack.setOnClickListener {
+            (activity as? MainActivity)?.selectNavigationTab(R.id.nav_home)
+        }
 
         binding.btnLeaderboardNotifications.setOnClickListener {
             val intent = Intent(requireContext(), NotificationsActivity::class.java)

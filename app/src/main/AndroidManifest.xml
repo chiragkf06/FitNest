@@ -25,9 +25,17 @@
             </intent-filter>
         </activity>
 
-        <!-- Login Page -->
+        <!-- Auth Screens -->
         <activity
             android:name=".ui.activities.LoginActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.activities.SignUpActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.activities.ForgotPasswordActivity"
             android:exported="false" />
 
         <!-- Main Home & Bottom Nav Activity -->

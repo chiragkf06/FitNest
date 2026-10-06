@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.fitnest.MainActivity
 import com.example.fitnest.R
 import com.example.fitnest.databinding.FragmentDietBinding
 import com.example.fitnest.model.DailyMeal
@@ -33,6 +34,10 @@ class DietFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         setupMealsList()
+
+        binding.btnBack.setOnClickListener {
+            (activity as? MainActivity)?.selectNavigationTab(R.id.nav_home)
+        }
 
         binding.btnDietNotifications.setOnClickListener {
             val intent = Intent(requireContext(), NotificationsActivity::class.java)

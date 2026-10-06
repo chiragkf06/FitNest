@@ -18,6 +18,10 @@ class NotificationsActivity : AppCompatActivity() {
 
         binding.btnBack.setOnClickListener { finish() }
 
+        binding.btnTopBell.setOnClickListener {
+            Toast.makeText(this, "All notifications are up to date", Toast.LENGTH_SHORT).show()
+        }
+
         // Setup Notification 1: Workout Reminder
         binding.notifWorkout.tvNotifTitle.text = "Workout Reminder"
         binding.notifWorkout.tvNotifDescription.text = "It's time for your Chest Day"
