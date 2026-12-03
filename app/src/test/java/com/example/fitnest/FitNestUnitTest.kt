@@ -383,6 +383,9 @@ class FitNestUnitTest {
         val copiedProfile = safeProfile.copy(hydrationDate = "2026-12-04")
         assertEquals("", copiedProfile.weekStartDate)
         assertEquals("2026-12-04", copiedProfile.hydrationDate)
+        assertEquals("", copiedProfile.mobileNumber)
+        assertEquals("", copiedProfile.city)
+        assertEquals("", copiedProfile.address)
         assertTrue(copiedProfile.friendUids.isEmpty())
     }
 }

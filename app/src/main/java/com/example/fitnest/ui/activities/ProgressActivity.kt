@@ -9,7 +9,9 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.fitnest.R
 import com.example.fitnest.data.FitNestRepository
 import com.example.fitnest.databinding.ActivityProgressBinding
@@ -26,6 +28,8 @@ class ProgressActivity : AppCompatActivity() {
     private var currentProfile: UserProfile? = null
     private var weeklyCalorieHistory: List<Pair<String, Int>> = emptyList()
     private var monthlyCalorieHistory: List<Pair<String, Int>> = emptyList()
+    private var yearlyCalorieHistory: List<Pair<String, Int>> = emptyList()
+    private var selectedPeriod: String = "Week"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,20 +68,65 @@ class ProgressActivity : AppCompatActivity() {
         }
 
         setupTabs()
+
+        // Immediately render cached snapshot so chart is visible without blocking on network
+        currentProfile = repo.session.getCachedProfile() ?: UserProfile()
+        weeklyCalorieHistory = repo.getCachedWeeklyCaloriesHistory()
+        currentProfile?.let { bindWeightTrend(it) }
+        applyPeriodData(selectedPeriod)
+
+        observeRealtimeUpdates()
+    }
+
+    override fun onResume() {
+        super.onResume()
         loadProgressData()
+    }
+
+    private fun observeRealtimeUpdates() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                repo.profileFlow.collect { liveProfile ->
+                    if (liveProfile != null && !isFinishing && !isDestroyed) {
+                        currentProfile = liveProfile
+                        bindWeightTrend(liveProfile)
+                        applyPeriodData(selectedPeriod)
+                    }
+                }
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                repo.todayMealsFlow.collect { todayMeals ->
+                    if (!isFinishing && !isDestroyed && weeklyCalorieHistory.isNotEmpty()) {
+                        val todayKcal = todayMeals.filter { it.isCompleted }.sumOf { it.caloriesKcal }
+                        val updatedWeekly = weeklyCalorieHistory.toMutableList()
+                        val lastIdx = updatedWeekly.lastIndex
+                        if (lastIdx >= 0 && updatedWeekly[lastIdx].second != todayKcal) {
+                            updatedWeekly[lastIdx] = updatedWeekly[lastIdx].first to todayKcal
+                            weeklyCalorieHistory = updatedWeekly
+                            applyPeriodData(selectedPeriod)
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private fun loadProgressData() {
         lifecycleScope.launch {
             val profile = repo.getUserProfile()
-            val history = repo.getWeeklyCaloriesHistory()
-            val monthly = repo.getMonthlyCaloriesHistory()
             if (isFinishing || isDestroyed) return@launch
-            weeklyCalorieHistory = history
-            monthlyCalorieHistory = monthly
             currentProfile = profile
             bindWeightTrend(profile)
-            applyPeriodData("Week")
+            applyPeriodData(selectedPeriod)
+
+            val progress = repo.getCalorieProgressData()
+            if (isFinishing || isDestroyed) return@launch
+            weeklyCalorieHistory = progress.weekly
+            monthlyCalorieHistory = progress.monthly
+            yearlyCalorieHistory = progress.yearly
+            applyPeriodData(selectedPeriod)
         }
     }
 
@@ -128,6 +177,7 @@ class ProgressActivity : AppCompatActivity() {
         val mutedColor = ContextCompat.getColor(this, R.color.text_secondary)
 
         fun updateTabs(selectedTab: View, period: String) {
+            selectedPeriod = period
             binding.tabWeek.background = if (selectedTab == binding.tabWeek) selectedBg else normalBg
             binding.tabWeek.setTextColor(if (selectedTab == binding.tabWeek) whiteColor else mutedColor)
 
@@ -149,8 +199,14 @@ class ProgressActivity : AppCompatActivity() {
         val profile = currentProfile ?: UserProfile()
         val nf = NumberFormat.getNumberInstance(Locale.US)
         val series = when (period) {
-            "Month" -> monthlyCalorieHistory.ifEmpty { weeklyCalorieHistory }
-            "Year" -> monthlyCalorieHistory.ifEmpty { weeklyCalorieHistory }
+            "Month" -> monthlyCalorieHistory.ifEmpty {
+                listOf("Wk 1" to 0, "Wk 2" to 0, "Wk 3" to 0, "Wk 4" to 0)
+            }
+            "Year" -> yearlyCalorieHistory.ifEmpty {
+                monthlyCalorieHistory.ifEmpty {
+                    listOf("Wk 1" to 0, "Wk 2" to 0, "Wk 3" to 0, "Wk 4" to 0)
+                }
+            }
             else -> weeklyCalorieHistory
         }
         val labels = if (series.isNotEmpty()) {
@@ -169,16 +225,12 @@ class ProgressActivity : AppCompatActivity() {
         val maxChart = maxOf(profile.dailyCalorieGoal.toFloat(), maxVal + 200f, 1500f)
 
         binding.tvAvgCalories.text = when {
-            avg <= 0 -> "No calories logged yet"
+            avg <= 0 -> "0 kcal (Log meals to track)"
             period == "Month" -> "4-Wk Avg. $avg kcal"
-            period == "Year" -> "Recent Avg. $avg kcal"
+            period == "Year" -> "6-Mo Avg. $avg kcal"
             else -> "Avg. $avg kcal"
         }
-        if (activeDays.isEmpty()) {
-            binding.progressChartView.setChartData(floatArrayOf(), emptyArray(), 0f, maxChart)
-        } else {
-            binding.progressChartView.setChartData(points, labels, 0f, maxChart)
-        }
+        binding.progressChartView.setChartData(points, labels, 0f, maxChart)
 
         val periodLabel = when (period) {
             "Month" -> "Current Week / Month"

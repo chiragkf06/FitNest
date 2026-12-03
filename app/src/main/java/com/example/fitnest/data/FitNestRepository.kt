@@ -24,10 +24,14 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.SetOptions
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeoutOrNull
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -48,6 +52,12 @@ sealed class PasswordResetState {
     ) : PasswordResetState()
     data class Error(val message: String) : PasswordResetState()
 }
+
+data class CalorieProgressData(
+    val weekly: List<Pair<String, Int>>,
+    val monthly: List<Pair<String, Int>>,
+    val yearly: List<Pair<String, Int>>
+)
 
 class FitNestRepository private constructor(context: Context) {
 
@@ -341,20 +351,58 @@ class FitNestRepository private constructor(context: Context) {
             )
         }
 
+        if (checkEmailRegisteredInFirestore(normalizedEmail) == false) {
+            return PasswordResetState.Error("No account found with this email. Please Sign Up first.")
+        }
+
         return try {
             auth.sendPasswordResetEmail(normalizedEmail).await()
             PasswordResetState.EmailSent(
-                "Password reset email sent to $normalizedEmail. Please check your inbox and spam folder."
+                "Password reset link sent to $normalizedEmail. Please check your inbox and spam folder."
             )
         } catch (e: Exception) {
             PasswordResetState.Error(
-                mapFirebaseAuthError(e, e.localizedMessage ?: "Unable to send reset email")
+                mapFirebaseAuthError(e, e.localizedMessage ?: "Unable to send reset link")
             )
         }
     }
 
     fun resetLocalPassword(email: String, newPassword: String): Boolean {
         return session.updateLocalPassword(email, newPassword)
+    }
+
+    suspend fun completePasswordReset(email: String, newPassword: String): Result<String> {
+        val normalizedEmail = email.trim().lowercase(Locale.US)
+        val localUpdated = session.updateLocalPassword(normalizedEmail, newPassword)
+
+        val auth = firebaseAuth
+        if (auth == null || isFirebaseTemplatePlaceholder()) {
+            return if (localUpdated) {
+                Result.success("Your password for $normalizedEmail has been updated. You can now sign in with your new password.")
+            } else {
+                Result.failure(IllegalStateException("Could not update password for $normalizedEmail. Please try again."))
+            }
+        }
+
+        val currentUser = auth.currentUser
+        if (currentUser != null && currentUser.email.equals(normalizedEmail, ignoreCase = true)) {
+            return try {
+                currentUser.updatePassword(newPassword).await()
+                Result.success("Your password for $normalizedEmail has been updated. You can now sign in with your new password.")
+            } catch (e: Exception) {
+                Result.failure(
+                    IllegalStateException(
+                        mapFirebaseAuthError(e, e.localizedMessage ?: "Failed to update Firebase password.")
+                    )
+                )
+            }
+        }
+
+        return Result.failure(
+            IllegalStateException(
+                "Your 6-digit OTP was verified, but Firebase Authentication does not allow an unauthenticated app to overwrite a user's Firebase password without a backend Cloud Function (Firebase Admin SDK)."
+            )
+        )
     }
 
     private suspend fun markEmailRegisteredInFirestore(normalizedEmail: String, uid: String) {
@@ -629,6 +677,9 @@ class FitNestRepository private constructor(context: Context) {
                 "uid" to updated.uid,
                 "name" to updated.name,
                 "email" to updated.email,
+                "mobileNumber" to updated.mobileNumber,
+                "city" to updated.city,
+                "address" to updated.address,
                 "xp" to updated.xp,
                 "level" to updated.calculateLevel(),
                 "dailyCalorieGoal" to updated.dailyCalorieGoal,
@@ -816,35 +867,192 @@ class FitNestRepository private constructor(context: Context) {
         return updated
     }
 
-    suspend fun getWeeklyCaloriesHistory(): List<Pair<String, Int>> {
-        val result = mutableListOf<Pair<String, Int>>()
+    suspend fun updateFullProfile(
+        name: String,
+        mobileNumber: String,
+        city: String,
+        address: String,
+        age: Int,
+        gender: String,
+        weightKg: Double,
+        heightCm: Double,
+        targetWeightKg: Double,
+        fitnessGoal: String,
+        dietPreference: String,
+        workoutPreference: String,
+        activityLevel: String
+    ): UserProfile {
+        val current = getUserProfile()
+        val cleanName = name.trim().ifEmpty { current.name }
+        val cleanMobile = mobileNumber.trim()
+        val cleanCity = city.trim()
+        val cleanAddress = address.trim()
+
+        try {
+            val fbUser = firebaseAuth?.currentUser
+            if (fbUser != null && !isFirebaseTemplatePlaceholder() && cleanName != fbUser.displayName) {
+                val req = UserProfileChangeRequest.Builder()
+                    .setDisplayName(cleanName)
+                    .build()
+                fbUser.updateProfile(req).await()
+            }
+        } catch (_: Exception) {
+        }
+
+        val resolvedWeight = if (weightKg > 0.0) weightKg else current.weightKg
+        val resolvedHeight = if (heightCm > 0.0) heightCm else current.heightCm
+        val resolvedTargetWeight = if (targetWeightKg > 0.0) targetWeightKg else current.targetWeightKg
+        val resolvedAge = if (age > 0) age else current.age
+        val resolvedGender = gender.trim().ifEmpty { current.gender }
+        val resolvedGoal = fitnessGoal.trim().ifEmpty { current.fitnessGoal }
+        val resolvedDiet = dietPreference.trim().ifEmpty { current.dietPreference }
+        val resolvedWorkout = workoutPreference.trim().ifEmpty { current.workoutPreference }
+        val resolvedActivity = activityLevel.trim().ifEmpty { current.activityLevel }
+
+        val updatedHistory = if (weightKg > 0.0 && weightKg != current.weightKg) {
+            val todayLabel = SimpleDateFormat("EEE", Locale.getDefault()).format(Date())
+            val todayKey = todayDateKey()
+            val list = current.weightHistory.toMutableList()
+            val existingIdx = list.indexOfFirst { it.dateKey == todayKey }
+            if (existingIdx >= 0) {
+                list[existingIdx] = WeightEntry(todayKey, todayLabel, weightKg)
+            } else {
+                if (list.size >= 7) list.removeAt(0)
+                list.add(WeightEntry(todayKey, todayLabel, weightKg))
+            }
+            list
+        } else {
+            current.weightHistory
+        }
+
+        val updatedCalorieGoal = if (resolvedAge > 0 && resolvedWeight > 0.0 && resolvedHeight > 0.0) {
+            UserProfile.calculateRecommendedCalories(
+                age = resolvedAge,
+                gender = resolvedGender,
+                weightKg = resolvedWeight,
+                heightCm = resolvedHeight,
+                activityLevel = resolvedActivity,
+                fitnessGoal = resolvedGoal
+            ).coerceIn(1200, 6000)
+        } else {
+            current.dailyCalorieGoal
+        }
+
+        val updated = current.copy(
+            name = cleanName,
+            mobileNumber = cleanMobile,
+            city = cleanCity,
+            address = cleanAddress,
+            age = resolvedAge,
+            gender = resolvedGender,
+            weightKg = resolvedWeight,
+            heightCm = resolvedHeight,
+            targetWeightKg = resolvedTargetWeight,
+            fitnessGoal = resolvedGoal,
+            dietPreference = resolvedDiet,
+            workoutPreference = resolvedWorkout,
+            activityLevel = resolvedActivity,
+            dailyCalorieGoal = updatedCalorieGoal,
+            weightHistory = updatedHistory
+        )
+        saveUserProfile(updated)
+        return updated
+    }
+
+    fun getCachedWeeklyCaloriesHistory(): List<Pair<String, Int>> {
         val dayFmt = SimpleDateFormat("EEE", Locale.getDefault())
-        for (offset in -6..0) {
+        return (-6..0).map { offset ->
             val dateKey = dateKeyForOffset(offset)
             val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, offset) }
             val label = dayFmt.format(cal.time)
-            val meals = getMealsForDate(dateKey)
+            val meals = session.getCachedMeals(dateKey).orEmpty()
             val kcal = meals.filter { it.isCompleted }.sumOf { it.caloriesKcal }
-            result.add(label to kcal)
+            label to kcal
         }
-        return result
     }
 
-    suspend fun getMonthlyCaloriesHistory(): List<Pair<String, Int>> {
-        val result = mutableListOf<Pair<String, Int>>()
-        for (weekIdx in 0 until 4) {
+    suspend fun getWeeklyCaloriesHistory(): List<Pair<String, Int>> = coroutineScope {
+        val dayFmt = SimpleDateFormat("EEE", Locale.getDefault())
+        (-6..0).map { offset ->
+            async {
+                val dateKey = dateKeyForOffset(offset)
+                val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, offset) }
+                val label = dayFmt.format(cal.time)
+                val meals = getMealsForDate(dateKey)
+                val kcal = meals.filter { it.isCompleted }.sumOf { it.caloriesKcal }
+                label to kcal
+            }
+        }.awaitAll()
+    }
+
+    suspend fun getMonthlyCaloriesHistory(): List<Pair<String, Int>> = coroutineScope {
+        val totalsByOffset = (-27..0).map { offset ->
+            async {
+                val meals = getMealsForDate(dateKeyForOffset(offset))
+                offset to meals.filter { it.isCompleted }.sumOf { it.caloriesKcal }
+            }
+        }.awaitAll().toMap()
+        buildMonthlySeries(totalsByOffset)
+    }
+
+    suspend fun getCalorieProgressData(): CalorieProgressData = coroutineScope {
+        val dayFmt = SimpleDateFormat("EEE", Locale.getDefault())
+        val totalsByOffset = (-27..0).map { offset ->
+            async {
+                val meals = getMealsForDate(dateKeyForOffset(offset))
+                offset to meals.filter { it.isCompleted }.sumOf { it.caloriesKcal }
+            }
+        }.awaitAll().toMap()
+
+        val weekly = (-6..0).map { offset ->
+            val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, offset) }
+            dayFmt.format(cal.time) to (totalsByOffset[offset] ?: 0)
+        }
+        val monthly = buildMonthlySeries(totalsByOffset)
+        val yearly = buildYearlySeries(totalsByOffset)
+        CalorieProgressData(weekly = weekly, monthly = monthly, yearly = yearly)
+    }
+
+    private fun buildMonthlySeries(totalsByOffset: Map<Int, Int>): List<Pair<String, Int>> {
+        return (0 until 4).map { weekIdx ->
             val startOffset = -27 + (weekIdx * 7)
             val endOffset = startOffset + 6
+            val dailyTotals = (startOffset..endOffset).mapNotNull { offset ->
+                val kcal = totalsByOffset[offset] ?: 0
+                if (kcal > 0) kcal else null
+            }
+            val avg = if (dailyTotals.isNotEmpty()) dailyTotals.average().toInt() else 0
+            "Wk ${weekIdx + 1}" to avg
+        }
+    }
+
+    private fun buildYearlySeries(recentTotalsByOffset: Map<Int, Int>): List<Pair<String, Int>> {
+        val monthFmt = SimpleDateFormat("MMM", Locale.getDefault())
+        val keyFmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val today = Calendar.getInstance()
+        val recentDateMap = recentTotalsByOffset.mapKeys { (offset, _) -> dateKeyForOffset(offset) }
+
+        return (-5..0).map { monthOffset ->
+            val cal = (today.clone() as Calendar).apply {
+                set(Calendar.DAY_OF_MONTH, 1)
+                add(Calendar.MONTH, monthOffset)
+            }
+            val label = monthFmt.format(cal.time)
+            val daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
             val dailyTotals = mutableListOf<Int>()
-            for (offset in startOffset..endOffset) {
-                val meals = getMealsForDate(dateKeyForOffset(offset))
-                val kcal = meals.filter { it.isCompleted }.sumOf { it.caloriesKcal }
+            for (day in 1..daysInMonth) {
+                val dayCal = (cal.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, day) }
+                if (dayCal.after(today)) break
+                val dateKey = keyFmt.format(dayCal.time)
+                val kcal = recentDateMap[dateKey] ?: run {
+                    val cached = session.getCachedMeals(dateKey).orEmpty()
+                    cached.filter { it.isCompleted }.sumOf { it.caloriesKcal }
+                }
                 if (kcal > 0) dailyTotals.add(kcal)
             }
             val avg = if (dailyTotals.isNotEmpty()) dailyTotals.average().toInt() else 0
-            result.add("Wk ${weekIdx + 1}" to avg)
+            label to avg
         }
-        return result
     }
 
     // ==================== MEALS & AI FOOD SCANNING ====================
@@ -854,15 +1062,17 @@ class FitNestRepository private constructor(context: Context) {
         val db = firestore
         if (db != null && !isFirebaseTemplatePlaceholder() && uid.isNotBlank()) {
             try {
-                val snapshot = db.collection("users")
-                    .document(uid)
-                    .collection("meals")
-                    .document(dateKey)
-                    .collection("items")
-                    .get()
-                    .await()
-
-                val list = snapshot.documents.mapNotNull { doc ->
+                val snapshot = withTimeoutOrNull(3500L) {
+                    db.collection("users")
+                        .document(uid)
+                        .collection("meals")
+                        .document(dateKey)
+                        .collection("items")
+                        .get()
+                        .await()
+                }
+                if (snapshot != null) {
+                    val list = snapshot.documents.mapNotNull { doc ->
                     val mealType = doc.getString("mealType") ?: "Meal"
                     val desc = doc.getString("description") ?: ""
                     val kcal = (doc.getLong("caloriesKcal") ?: 0L).toInt()
@@ -907,10 +1117,11 @@ class FitNestRepository private constructor(context: Context) {
                     )
                 }.toMutableList()
                 session.saveCachedMeals(dateKey, list)
-                if (dateKey == todayDateKey()) {
-                    _todayMealsFlow.value = list
+                    if (dateKey == todayDateKey()) {
+                        _todayMealsFlow.value = list
+                    }
+                    return list
                 }
-                return list
             } catch (_: Exception) {
             }
         }
@@ -1883,6 +2094,9 @@ class FitNestRepository private constructor(context: Context) {
             uid = uid,
             name = (data["name"] as? String)?.ifBlank { fallbackName } ?: fallbackName,
             email = (data["email"] as? String)?.ifBlank { email } ?: email,
+            mobileNumber = (data["mobileNumber"] as? String).orEmpty(),
+            city = (data["city"] as? String).orEmpty(),
+            address = (data["address"] as? String).orEmpty(),
             xp = (data["xp"] as? Number)?.toInt() ?: 0,
             dailyCalorieGoal = (data["dailyCalorieGoal"] as? Number)?.toInt() ?: 2000,
             weightKg = (data["weightKg"] as? Number)?.toDouble() ?: 0.0,

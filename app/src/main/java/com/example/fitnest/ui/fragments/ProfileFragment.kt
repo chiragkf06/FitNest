@@ -19,6 +19,7 @@ import com.example.fitnest.databinding.FragmentProfileBinding
 import com.example.fitnest.model.UserProfile
 import com.example.fitnest.ui.activities.AchievementsActivity
 import com.example.fitnest.ui.activities.ChallengesActivity
+import com.example.fitnest.ui.activities.EditProfileActivity
 import com.example.fitnest.ui.activities.ProgressActivity
 import com.example.fitnest.ui.activities.SettingsActivity
 import kotlinx.coroutines.launch
@@ -51,7 +52,11 @@ class ProfileFragment : Fragment() {
         }
 
         binding.tvProfileName.setOnClickListener {
-            showEditNameDialog()
+            startActivity(Intent(requireContext(), EditProfileActivity::class.java))
+        }
+
+        binding.btnEditProfile.setOnClickListener {
+            startActivity(Intent(requireContext(), EditProfileActivity::class.java))
         }
 
         binding.menuProgress.tvMenuTitle.text = "Progress"
@@ -208,47 +213,6 @@ class ProfileFragment : Fragment() {
                 dialog.dismiss()
                 viewLifecycleOwner.lifecycleScope.launch {
                     val updated = repo.updateBodyMetrics(weightKg, heightCm)
-                    if (_binding == null || !isAdded) return@launch
-                    currentProfile = updated
-                    bindProfile(updated)
-                }
-            }
-        }
-        dialog.show()
-    }
-
-    private fun showEditNameDialog() {
-        val profile = currentProfile ?: return
-        val container = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(56, 24, 56, 8)
-        }
-
-        val etName = EditText(requireContext()).apply {
-            hint = "Full Name"
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PERSON_NAME
-            setText(profile.name)
-        }
-        container.addView(etName)
-
-        val dialog = AlertDialog.Builder(requireContext())
-            .setTitle("Edit Display Name")
-            .setView(container)
-            .setPositiveButton("Save", null)
-            .setNegativeButton("Cancel", null)
-            .create()
-
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val name = etName.text.toString().trim()
-                if (name.length < 2) {
-                    etName.error = "Enter at least 2 characters"
-                    etName.requestFocus()
-                    return@setOnClickListener
-                }
-                dialog.dismiss()
-                viewLifecycleOwner.lifecycleScope.launch {
-                    val updated = repo.updateProfileName(name)
                     if (_binding == null || !isAdded) return@launch
                     currentProfile = updated
                     bindProfile(updated)

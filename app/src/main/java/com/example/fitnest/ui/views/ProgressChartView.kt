@@ -53,6 +53,18 @@ class ProgressChartView @JvmOverloads constructor(
         color = ContextCompat.getColor(context, R.color.text_secondary)
     }
 
+    private val valuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        textSize = 24f
+        color = ContextCompat.getColor(context, R.color.text_main)
+    }
+
+    private val axisPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.LEFT
+        textSize = 22f
+        color = ContextCompat.getColor(context, R.color.text_muted)
+    }
+
     private val path = Path()
     private val fillPath = Path()
 
@@ -75,6 +87,8 @@ class ProgressChartView @JvmOverloads constructor(
         val density = resources.displayMetrics.density
         linePaint.strokeWidth = 3f * density
         textPaint.textSize = 11f * density
+        valuePaint.textSize = 9.5f * density
+        axisPaint.textSize = 9.5f * density
 
         if (dataPoints.isEmpty()) {
             canvas.drawText("No data logged yet", width / 2f, height / 2f, textPaint)
@@ -83,7 +97,7 @@ class ProgressChartView @JvmOverloads constructor(
 
         val leftPadding = 24f * density
         val rightPadding = 24f * density
-        val topPadding = 24f * density
+        val topPadding = 28f * density
         val bottomPadding = 32f * density
 
         val chartWidth = width - leftPadding - rightPadding
@@ -98,6 +112,10 @@ class ProgressChartView @JvmOverloads constructor(
         val midY2 = topPadding + chartHeight * 0.66f
         canvas.drawLine(leftPadding, midY1, width - rightPadding, midY1, gridPaint)
         canvas.drawLine(leftPadding, midY2, width - rightPadding, midY2, gridPaint)
+        val topLabel = "${maxVal.toInt()}"
+        val midLabel = "${((minVal + maxVal) / 2f).toInt()}"
+        canvas.drawText(topLabel, 4f * density, topPadding + 4f * density, axisPaint)
+        canvas.drawText(midLabel, 4f * density, (midY1 + midY2) / 2f, axisPaint)
 
         // Calculate points
         val points = mutableListOf<PointF>()
@@ -157,6 +175,11 @@ class ProgressChartView @JvmOverloads constructor(
                 val pt = points[i]
                 canvas.drawCircle(pt.x, pt.y, 5f * density, dotPaint)
                 canvas.drawCircle(pt.x, pt.y, 2.5f * density, dotInnerPaint)
+
+                if (dataPoints[i] > 0f) {
+                    val valueY = (pt.y - 9f * density).coerceAtLeast(12f * density)
+                    canvas.drawText(dataPoints[i].toInt().toString(), pt.x, valueY, valuePaint)
+                }
 
                 val labelY = height - 8f * density
                 canvas.drawText(days[i], pt.x, labelY, textPaint)

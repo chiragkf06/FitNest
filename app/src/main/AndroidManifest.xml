@@ -88,6 +88,11 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.activities.EditProfileActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".ui.activities.NotificationsActivity"
             android:exported="false" />
 

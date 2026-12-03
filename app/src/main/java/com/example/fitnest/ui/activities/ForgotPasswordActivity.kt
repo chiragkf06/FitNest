@@ -128,8 +128,13 @@ class ForgotPasswordActivity : AppCompatActivity() {
             ResetStage.EMAIL -> {
                 otpVerified = false
                 binding.tvForgotTitle.text = "Forgot Password"
-                binding.tvForgotSubtitle.text =
+                val useResetLink = !repo.isFirebaseTemplatePlaceholder()
+                binding.tvForgotSubtitle.text = if (useResetLink) {
+                    "Enter your registered email address and we will send a password reset link to your inbox."
+                } else {
                     "Enter your registered email address and we will send a 6-digit verification OTP to your inbox."
+                }
+                binding.btnResetPassword.text = if (useResetLink) "Send Reset Link" else "Send Verification OTP"
             }
             ResetStage.VERIFY_OTP -> {
                 otpVerified = false
@@ -155,8 +160,14 @@ class ForgotPasswordActivity : AppCompatActivity() {
     }
 
     private fun setSendingState(sending: Boolean) {
+        val useResetLink = !repo.isFirebaseTemplatePlaceholder()
         binding.btnResetPassword.isEnabled = !sending
-        binding.btnResetPassword.text = if (sending) "Sending OTP..." else "Send Verification OTP"
+        binding.btnResetPassword.text = when {
+            sending && useResetLink -> "Sending Reset Link..."
+            sending -> "Sending OTP..."
+            useResetLink -> "Send Reset Link"
+            else -> "Send Verification OTP"
+        }
         binding.btnVerifyOtp.isEnabled = !sending
         binding.tvResendOtp.isEnabled = !sending && canResendOtp
         binding.progressReset.visibility = if (sending) View.VISIBLE else View.GONE
@@ -194,14 +205,22 @@ class ForgotPasswordActivity : AppCompatActivity() {
                 }
                 is PasswordResetState.Error -> {
                     if (currentStage == ResetStage.EMAIL &&
-                        (state.message.contains("No account", ignoreCase = true) ||
-                            state.message.contains("email address", ignoreCase = true))
+                        state.message.contains("email address", ignoreCase = true) &&
+                        !state.message.contains("No account", ignoreCase = true)
                     ) {
                         binding.etEmail.error = state.message
                         binding.etEmail.requestFocus()
+                    } else if (state.message.contains("No account", ignoreCase = true)) {
+                        binding.etEmail.error = state.message
+                        binding.etEmail.requestFocus()
+                        AlertDialog.Builder(this@ForgotPasswordActivity)
+                            .setTitle("Email Not Registered")
+                            .setMessage(state.message)
+                            .setPositiveButton("OK", null)
+                            .show()
                     } else {
                         AlertDialog.Builder(this@ForgotPasswordActivity)
-                            .setTitle("Could Not Send OTP")
+                            .setTitle("Password Reset Failed")
                             .setMessage(state.message)
                             .setPositiveButton("OK", null)
                             .show()
@@ -267,21 +286,33 @@ class ForgotPasswordActivity : AppCompatActivity() {
             return
         }
 
-        if (repo.resetLocalPassword(targetEmail, newPass)) {
-            expectedOtp = ""
-            otpVerified = false
-            AlertDialog.Builder(this)
-                .setTitle("Password Changed")
-                .setMessage("Your password for $targetEmail has been updated. You can now sign in with your new password.")
-                .setPositiveButton("Back to Sign In") { _, _ -> finish() }
-                .setCancelable(false)
-                .show()
-        } else {
-            AlertDialog.Builder(this)
-                .setTitle("Update Failed")
-                .setMessage("Could not update password for $targetEmail. Please try again.")
-                .setPositiveButton("OK", null)
-                .show()
+        binding.btnUpdatePassword.isEnabled = false
+        binding.progressReset.visibility = View.VISIBLE
+        lifecycleScope.launch {
+            val result = repo.completePasswordReset(targetEmail, newPass)
+            if (isFinishing || isDestroyed) return@launch
+            binding.progressReset.visibility = View.GONE
+            binding.btnUpdatePassword.isEnabled = true
+
+            result.fold(
+                onSuccess = { successMsg ->
+                    expectedOtp = ""
+                    otpVerified = false
+                    AlertDialog.Builder(this@ForgotPasswordActivity)
+                        .setTitle("Password Changed")
+                        .setMessage(successMsg)
+                        .setPositiveButton("Back to Sign In") { _, _ -> finish() }
+                        .setCancelable(false)
+                        .show()
+                },
+                onFailure = { err ->
+                    AlertDialog.Builder(this@ForgotPasswordActivity)
+                        .setTitle("Password Reset Incomplete")
+                        .setMessage(err.message ?: "Could not update password for $targetEmail.")
+                        .setPositiveButton("OK", null)
+                        .show()
+                }
+            )
         }
     }
 
