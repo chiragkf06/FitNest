@@ -9,8 +9,11 @@ import com.example.fitnest.model.DailyMeal
 
 class DailyMealAdapter(
     private val meals: MutableList<DailyMeal>,
-    private val onMealClick: (DailyMeal) -> Unit
+    private val onMealClick: (DailyMeal) -> Unit,
+    private val onMealLongClick: ((DailyMeal) -> Unit)? = null
 ) : RecyclerView.Adapter<DailyMealAdapter.ViewHolder>() {
+
+    var allowCompletionToggle: Boolean = true
 
     inner class ViewHolder(val binding: ItemDailyMealBinding) :
         RecyclerView.ViewHolder(binding.root)
@@ -28,7 +31,13 @@ class DailyMealAdapter(
         val meal = meals[position]
         holder.binding.tvMealType.text = meal.mealType
         holder.binding.tvMealDescription.text = meal.description
-        holder.binding.tvMealCalories.text = meal.calories
+        holder.binding.tvMealCalories.text = if (meal.proteinGrams > 0) {
+            "${meal.calories} • ${meal.proteinGrams}g protein"
+        } else {
+            meal.calories
+        }
+
+        holder.binding.ivMealIcon.setImageResource(meal.iconRes)
 
         if (meal.isCompleted) {
             holder.binding.ivMealStatus.setImageResource(R.drawable.ic_check_circle)
@@ -37,11 +46,29 @@ class DailyMealAdapter(
         }
 
         holder.binding.root.setOnClickListener {
-            meal.isCompleted = !meal.isCompleted
-            notifyItemChanged(position)
-            onMealClick(meal)
+            val adapterPos = holder.bindingAdapterPosition
+            if (adapterPos == RecyclerView.NO_POSITION) return@setOnClickListener
+            val clickedMeal = meals[adapterPos]
+            if (allowCompletionToggle) {
+                clickedMeal.isCompleted = !clickedMeal.isCompleted
+                notifyItemChanged(adapterPos)
+            }
+            onMealClick(clickedMeal)
+        }
+
+        holder.binding.root.setOnLongClickListener {
+            val adapterPos = holder.bindingAdapterPosition
+            if (adapterPos == RecyclerView.NO_POSITION) return@setOnLongClickListener false
+            onMealLongClick?.invoke(meals[adapterPos])
+            onMealLongClick != null
         }
     }
 
     override fun getItemCount(): Int = meals.size
+
+    fun updateMeals(newMeals: List<DailyMeal>) {
+        meals.clear()
+        meals.addAll(newMeals)
+        notifyDataSetChanged()
+    }
 }
