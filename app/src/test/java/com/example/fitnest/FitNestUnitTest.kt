@@ -3,13 +3,16 @@ package com.example.fitnest
 import com.example.fitnest.ai.FoodAnalyzerService
 import com.example.fitnest.data.DummyAccountSeed
 import com.example.fitnest.data.FitNestRepository
+import com.example.fitnest.data.SessionManager
 import com.example.fitnest.data.WorkoutCatalog
 import com.example.fitnest.model.DailyMeal
 import com.example.fitnest.model.LeaderboardUser
+import com.example.fitnest.model.NotificationModel
 import com.example.fitnest.model.UserProfile
 import com.example.fitnest.network.OtpVerificationStatus
 import com.example.fitnest.network.SmtpOtpMailer
 import com.example.fitnest.utils.EmailValidator
+import com.google.gson.Gson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -356,5 +359,30 @@ class FitNestUnitTest {
             OtpVerificationStatus.EXPIRED,
             SmtpOtpMailer.verifyOtp(otp, otp, expiresAt, expiresAt + 1L)
         )
+    }
+
+    @Test
+    fun legacyGsonDeserialization_sanitizesMissingNonNullFieldsBeforeCopy() {
+        val gson = Gson()
+        val legacyNotifJson = """
+            {"id":"n1","title":"Welcome","description":"Hello","time":"1m ago","iconRes":0,"timestamp":1700000000000}
+        """.trimIndent()
+        val rawNotif = gson.fromJson(legacyNotifJson, NotificationModel::class.java)
+        val safeNotif = SessionManager.sanitizeNotification(rawNotif)
+        val copiedNotif = safeNotif.copy(time = "Just now")
+        assertEquals("general", copiedNotif.type)
+        assertEquals("", copiedNotif.relatedUid)
+        assertEquals("Just now", copiedNotif.time)
+        assertFalse(copiedNotif.isRead)
+
+        val legacyProfileJson = """
+            {"uid":"u1","name":"Chirag","email":"c@example.com"}
+        """.trimIndent()
+        val rawProfile = gson.fromJson(legacyProfileJson, UserProfile::class.java)
+        val safeProfile = SessionManager.sanitizeProfile(rawProfile)
+        val copiedProfile = safeProfile.copy(hydrationDate = "2026-12-04")
+        assertEquals("", copiedProfile.weekStartDate)
+        assertEquals("2026-12-04", copiedProfile.hydrationDate)
+        assertTrue(copiedProfile.friendUids.isEmpty())
     }
 }

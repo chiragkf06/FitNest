@@ -1757,7 +1757,12 @@ class FitNestRepository private constructor(context: Context) {
         val stored = session.getNotificationsForUid(uid)
             .ifEmpty { session.getCachedNotifications() ?: mutableListOf() }
         return stored.map { notif ->
-            notif.copy(time = formatRelativeTime(notif.timestamp))
+            val safeType = notif.type.ifBlank { "general" }
+            notif.copy(
+                time = formatRelativeTime(notif.timestamp),
+                type = safeType,
+                iconRes = iconForNotificationType(safeType)
+            )
         }
     }
 

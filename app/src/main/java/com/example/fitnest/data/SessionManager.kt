@@ -2,10 +2,12 @@ package com.example.fitnest.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.example.fitnest.R
 import com.example.fitnest.model.DailyMeal
 import com.example.fitnest.model.FriendRequest
 import com.example.fitnest.model.NotificationModel
 import com.example.fitnest.model.UserProfile
+import com.example.fitnest.model.WeightEntry
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.security.MessageDigest
@@ -63,7 +65,7 @@ class SessionManager(context: Context) {
     fun getCachedProfile(): UserProfile? {
         val json = prefs.getString(KEY_CACHED_PROFILE, null) ?: return null
         return try {
-            gson.fromJson(json, UserProfile::class.java)
+            gson.fromJson(json, UserProfile::class.java)?.let(::sanitizeProfile)
         } catch (_: Exception) {
             null
         }
@@ -79,7 +81,7 @@ class SessionManager(context: Context) {
         if (uid.isBlank()) return null
         val json = prefs.getString("$KEY_USER_PROFILE_PREFIX$uid", null) ?: return null
         return try {
-            gson.fromJson(json, UserProfile::class.java)
+            gson.fromJson(json, UserProfile::class.java)?.let(::sanitizeProfile)
         } catch (_: Exception) {
             null
         }
@@ -103,8 +105,11 @@ class SessionManager(context: Context) {
             ?: if (uid.isNotBlank()) prefs.getString("$KEY_USER_MEALS_PREFIX${uid}_$dateKey", null) else null
             ?: return null
         return try {
-            val type = object : TypeToken<MutableList<DailyMeal>>() {}.type
-            gson.fromJson<MutableList<DailyMeal>>(json, type)
+            val type = object : TypeToken<MutableList<DailyMeal?>>() {}.type
+            gson.fromJson<MutableList<DailyMeal?>>(json, type)
+                ?.filterNotNull()
+                ?.map(::sanitizeMeal)
+                ?.toMutableList()
         } catch (_: Exception) {
             null
         }
@@ -120,8 +125,11 @@ class SessionManager(context: Context) {
         if (uid.isBlank()) return null
         val json = prefs.getString("$KEY_USER_MEALS_PREFIX${uid}_$dateKey", null) ?: return null
         return try {
-            val type = object : TypeToken<MutableList<DailyMeal>>() {}.type
-            gson.fromJson<MutableList<DailyMeal>>(json, type)
+            val type = object : TypeToken<MutableList<DailyMeal?>>() {}.type
+            gson.fromJson<MutableList<DailyMeal?>>(json, type)
+                ?.filterNotNull()
+                ?.map(::sanitizeMeal)
+                ?.toMutableList()
         } catch (_: Exception) {
             null
         }
@@ -131,8 +139,12 @@ class SessionManager(context: Context) {
         if (uid.isBlank()) return mutableListOf()
         val json = prefs.getString("$KEY_USER_NOTIFS_PREFIX$uid", null) ?: return mutableListOf()
         return try {
-            val type = object : TypeToken<MutableList<NotificationModel>>() {}.type
-            gson.fromJson<MutableList<NotificationModel>>(json, type) ?: mutableListOf()
+            val type = object : TypeToken<MutableList<NotificationModel?>>() {}.type
+            gson.fromJson<MutableList<NotificationModel?>>(json, type)
+                ?.filterNotNull()
+                ?.map(::sanitizeNotification)
+                ?.toMutableList()
+                ?: mutableListOf()
         } catch (_: Exception) {
             mutableListOf()
         }
@@ -156,8 +168,12 @@ class SessionManager(context: Context) {
             ?: prefs.getString(KEY_FRIEND_REQUESTS, null)
             ?: return mutableListOf()
         return try {
-            val type = object : TypeToken<MutableList<FriendRequest>>() {}.type
-            gson.fromJson<MutableList<FriendRequest>>(json, type) ?: mutableListOf()
+            val type = object : TypeToken<MutableList<FriendRequest?>>() {}.type
+            gson.fromJson<MutableList<FriendRequest?>>(json, type)
+                ?.filterNotNull()
+                ?.map(::sanitizeFriendRequest)
+                ?.toMutableList()
+                ?: mutableListOf()
         } catch (_: Exception) {
             mutableListOf()
         }
@@ -193,8 +209,11 @@ class SessionManager(context: Context) {
             ?: if (uid.isNotBlank()) prefs.getString("$KEY_USER_NOTIFS_PREFIX$uid", null) else null
             ?: return null
         return try {
-            val type = object : TypeToken<MutableList<NotificationModel>>() {}.type
-            gson.fromJson<MutableList<NotificationModel>>(json, type)
+            val type = object : TypeToken<MutableList<NotificationModel?>>() {}.type
+            gson.fromJson<MutableList<NotificationModel?>>(json, type)
+                ?.filterNotNull()
+                ?.map(::sanitizeNotification)
+                ?.toMutableList()
         } catch (_: Exception) {
             null
         }
@@ -240,8 +259,11 @@ class SessionManager(context: Context) {
     private fun getLocalAccountsMap(): Map<String, LocalRegisteredAccount> {
         val json = prefs.getString(KEY_LOCAL_ACCOUNTS, null) ?: return emptyMap()
         return try {
-            val type = object : TypeToken<Map<String, LocalRegisteredAccount>>() {}.type
-            gson.fromJson<Map<String, LocalRegisteredAccount>>(json, type) ?: emptyMap()
+            val type = object : TypeToken<Map<String, LocalRegisteredAccount?>>() {}.type
+            val raw = gson.fromJson<Map<String, LocalRegisteredAccount?>>(json, type) ?: emptyMap()
+            raw.mapNotNull { (k, v) ->
+                if (v != null) safeString(k) to sanitizeLocalAccount(v) else null
+            }.toMap()
         } catch (_: Exception) {
             emptyMap()
         }
@@ -300,5 +322,118 @@ class SessionManager(context: Context) {
         private const val KEY_USER_PROFILE_PREFIX = "user_profile_"
         private const val KEY_USER_MEALS_PREFIX = "user_meals_"
         private const val KEY_USER_NOTIFS_PREFIX = "user_notifs_"
+
+        private fun safeString(value: Any?, fallback: String = ""): String =
+            (value as? String) ?: fallback
+
+        private fun safeStringList(value: Any?): List<String> =
+            (value as? List<*>)?.filterIsInstance<String>() ?: emptyList()
+
+        internal fun sanitizeProfile(profile: UserProfile): UserProfile {
+            val rawHistory = (profile.weightHistory as? List<*>)?.filterIsInstance<WeightEntry>() ?: emptyList()
+            return UserProfile(
+                uid = safeString(profile.uid),
+                name = safeString(profile.name, "FitNest User"),
+                email = safeString(profile.email),
+                xp = profile.xp,
+                dailyCalorieGoal = profile.dailyCalorieGoal,
+                weightKg = profile.weightKg,
+                heightCm = profile.heightCm,
+                targetWeightKg = profile.targetWeightKg,
+                age = profile.age,
+                gender = safeString(profile.gender),
+                fitnessGoal = safeString(profile.fitnessGoal),
+                dietPreference = safeString(profile.dietPreference),
+                workoutPreference = safeString(profile.workoutPreference),
+                workoutFrequencyPerWeek = profile.workoutFrequencyPerWeek,
+                activityLevel = safeString(profile.activityLevel),
+                onboardingCompleted = profile.onboardingCompleted,
+                weeklySteps = profile.weeklySteps,
+                weeklyWorkouts = profile.weeklyWorkouts,
+                hydrationMl = profile.hydrationMl,
+                hydrationDate = safeString(profile.hydrationDate),
+                weekStartDate = safeString(profile.weekStartDate),
+                streakDays = profile.streakDays,
+                lastActiveDate = safeString(profile.lastActiveDate),
+                mealsScanned = profile.mealsScanned,
+                joinedChallenges = safeStringList(profile.joinedChallenges),
+                unlockedAchievements = safeStringList(profile.unlockedAchievements),
+                isPremium = profile.isPremium,
+                completedWorkoutsToday = safeStringList(profile.completedWorkoutsToday),
+                completedWorkoutsDate = safeString(profile.completedWorkoutsDate),
+                weightHistory = rawHistory.map { entry ->
+                    WeightEntry(
+                        dateKey = safeString(entry.dateKey),
+                        dayLabel = safeString(entry.dayLabel),
+                        weightKg = entry.weightKg
+                    )
+                },
+                registrationDate = safeString(profile.registrationDate),
+                friendUids = safeStringList(profile.friendUids),
+                updatedAt = profile.updatedAt
+            )
+        }
+
+        internal fun sanitizeMeal(meal: DailyMeal): DailyMeal {
+            val safeCalories = safeString(meal.calories)
+            return DailyMeal(
+                id = safeString(meal.id),
+                mealType = safeString(meal.mealType),
+                description = safeString(meal.description),
+                calories = safeCalories,
+                isCompleted = meal.isCompleted,
+                iconRes = R.drawable.ic_diet,
+                caloriesKcal = if (meal.caloriesKcal != 0) meal.caloriesKcal else DailyMeal.parseCaloriesInt(safeCalories),
+                proteinGrams = meal.proteinGrams,
+                carbsGrams = meal.carbsGrams,
+                fatGrams = meal.fatGrams,
+                fiberGrams = meal.fiberGrams,
+                sugarGrams = meal.sugarGrams,
+                sodiumMg = meal.sodiumMg,
+                potassiumMg = meal.potassiumMg,
+                calciumMg = meal.calciumMg,
+                ironMg = meal.ironMg,
+                vitaminCMg = meal.vitaminCMg,
+                dateKey = safeString(meal.dateKey),
+                aiConfidence = meal.aiConfidence,
+                aiAdvice = meal.aiAdvice,
+                items = safeStringList(meal.items)
+            )
+        }
+
+        internal fun sanitizeNotification(notif: NotificationModel): NotificationModel =
+            NotificationModel(
+                id = safeString(notif.id),
+                title = safeString(notif.title),
+                description = safeString(notif.description),
+                time = safeString(notif.time),
+                iconRes = notif.iconRes,
+                type = safeString(notif.type, "general"),
+                timestamp = notif.timestamp,
+                relatedUid = safeString(notif.relatedUid),
+                relatedName = safeString(notif.relatedName),
+                requestId = safeString(notif.requestId),
+                requestStatus = safeString(notif.requestStatus),
+                isRead = notif.isRead
+            )
+
+        internal fun sanitizeFriendRequest(req: FriendRequest): FriendRequest =
+            FriendRequest(
+                id = safeString(req.id),
+                fromUid = safeString(req.fromUid),
+                fromName = safeString(req.fromName),
+                toUid = safeString(req.toUid),
+                toName = safeString(req.toName),
+                status = safeString(req.status, "pending"),
+                createdAt = req.createdAt
+            )
+
+        internal fun sanitizeLocalAccount(account: LocalRegisteredAccount): LocalRegisteredAccount =
+            LocalRegisteredAccount(
+                uid = safeString(account.uid),
+                name = safeString(account.name),
+                email = safeString(account.email),
+                passwordHash = safeString(account.passwordHash)
+            )
     }
 }
