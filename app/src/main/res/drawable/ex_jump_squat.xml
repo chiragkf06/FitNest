@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M24,100h112v4h-112z"/>
+    <!-- Mid-air jump squat -->
+    <path android:fillColor="#F3C6A5" android:pathData="M74,18a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M68,30h24v24h-24z"/>
+    <path android:fillColor="#F3C6A5" android:pathData="M54,38l14,-8l3,5l-14,8z M106,38l-14,-8l-3,5l14,8z"/>
+    <!-- Tucked jumping legs -->
+    <path android:fillColor="#1E293B" android:pathData="M58,54h16v9h-16z M86,54h16v9h-16z M58,60h9v22h-9z M93,60h9v22h-9z"/>
+    <path android:fillColor="#16A34A" android:pathData="M60,90h10v3h-10z M90,90h10v3h-10z"/>
+</vector>

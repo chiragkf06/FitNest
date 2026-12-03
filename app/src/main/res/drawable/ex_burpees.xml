@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M28,100h104v4h-104z"/>
+    <!-- Explosive upward burpee jump -->
+    <path android:fillColor="#F3C6A5" android:pathData="M74,24a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <!-- Arms stretched straight up -->
+    <path android:fillColor="#F3C6A5" android:pathData="M64,10h6v26h-6z M90,10h6v26h-6z"/>
+    <path android:fillColor="#16A34A" android:pathData="M68,36h24v24h-24z"/>
+    <path android:fillColor="#1E293B" android:pathData="M69,60h9v26h-9z M82,60h9v26h-9z"/>
+    <!-- Motion lines below feet -->
+    <path android:fillColor="#16A34A" android:pathData="M62,91h8v3h-8z M90,91h8v3h-8z"/>
+</vector>

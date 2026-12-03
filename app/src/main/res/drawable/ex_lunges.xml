@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,98h128v4h-128z"/>
+    <!-- Lunging person -->
+    <path android:fillColor="#F3C6A5" android:pathData="M72,24a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M68,36h20v24h-20z"/>
+    <!-- Arms with dumbbells -->
+    <path android:fillColor="#F3C6A5" android:pathData="M62,38h5v24h-5z M89,38h5v24h-5z"/>
+    <path android:fillColor="#0E633C" android:pathData="M58,60h12v6h-12z M86,60h12v6h-12z"/>
+    <!-- Front bent leg & back trailing leg -->
+    <path android:fillColor="#1E293B" android:pathData="M78,58h24v8h-24z M94,64h9v32h-9z M44,78l28,-18l5,7l-28,18z M42,80h9v16h-9z"/>
+</vector>

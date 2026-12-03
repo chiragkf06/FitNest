@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,96h128v4h-128z"/>
+    <!-- Incline Bench -->
+    <path android:fillColor="#475569" android:pathData="M48,76l26,-26l5,5l-26,26z M76,76h34v6h-34z M56,78h6v18h-6z M100,82h6v14h-6z"/>
+    <!-- Person on incline bench -->
+    <path android:fillColor="#F3C6A5" android:pathData="M48,38a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M52,48l18,-4l12,24l-14,4z"/>
+    <path android:fillColor="#1E293B" android:pathData="M74,68h28v8h-28z M96,76h8v18h-8z"/>
+    <!-- Arms pressing dumbbells -->
+    <path android:fillColor="#F3C6A5" android:pathData="M62,24h6v24h-6z M82,24h6v26h-6z"/>
+    <!-- Dumbbells -->
+    <path android:fillColor="#0E633C" android:pathData="M56,18h18v7h-18z M76,18h18v7h-18z"/>
+    <path android:fillColor="#334155" android:pathData="M60,20h10v3h-10z M80,20h10v3h-10z"/>
+</vector>

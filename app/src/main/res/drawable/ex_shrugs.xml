@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,98h128v4h-128z"/>
+    <!-- Standing person shrugging shoulders -->
+    <path android:fillColor="#F3C6A5" android:pathData="M74,24a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <!-- Elevated traps/shoulders -->
+    <path android:fillColor="#16A34A" android:pathData="M64,34l16,-4l16,4l-4,28h-24z"/>
+    <path android:fillColor="#1E293B" android:pathData="M69,62h10v34h-10z M81,62h10v34h-10z"/>
+    <!-- Arms straight down holding heavy dumbbells -->
+    <path android:fillColor="#F3C6A5" android:pathData="M60,36h5v28h-5z M95,36h5v28h-5z"/>
+    <path android:fillColor="#0E633C" android:pathData="M52,62h14v8h-14z M94,62h14v8h-14z"/>
+</vector>

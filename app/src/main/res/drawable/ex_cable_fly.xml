@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,98h128v4h-128z"/>
+    <!-- Left & Right Cable Towers -->
+    <path android:fillColor="#64748B" android:pathData="M24,18h7v80h-7z M129,18h7v80h-7z M24,18h18v5h-18z M118,18h18v5h-18z"/>
+    <!-- Cables -->
+    <path android:fillColor="#94A3B8" android:pathData="M31,32l24,18l-2,2l-24,-18z M129,32l-24,18l2,2l24,-18z"/>
+    <!-- Person standing -->
+    <path android:fillColor="#F3C6A5" android:pathData="M74,26a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M68,38h24v26h-24z"/>
+    <path android:fillColor="#1E293B" android:pathData="M69,64h10v32h-10z M81,64h10v32h-10z"/>
+    <!-- Arms sweeping fly -->
+    <path android:fillColor="#F3C6A5" android:pathData="M53,42h15v6h-15z M92,42h15v6h-15z"/>
+    <path android:fillColor="#0E633C" android:pathData="M50,40h5v10h-5z M105,40h5v10h-5z"/>
+</vector>

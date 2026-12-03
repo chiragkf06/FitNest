@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,96h128v4h-128z"/>
+    <!-- Elevated bench/box for feet -->
+    <path android:fillColor="#475569" android:pathData="M24,62h28v34h-28z"/>
+    <!-- Head & downward-angled torso -->
+    <path android:fillColor="#F3C6A5" android:pathData="M114,62a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M78,56l36,12l-4,9l-36,-12z"/>
+    <!-- Legs resting on elevated box -->
+    <path android:fillColor="#1E293B" android:pathData="M34,54l46,4l-2,8l-46,-4z"/>
+    <!-- Arms supporting -->
+    <path android:fillColor="#F3C6A5" android:pathData="M104,68h7v28h-7z"/>
+</vector>

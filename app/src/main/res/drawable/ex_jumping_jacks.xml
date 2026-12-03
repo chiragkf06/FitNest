@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M34,98h92v4h-92z"/>
+    <!-- Jumping Jacks star pose -->
+    <path android:fillColor="#F3C6A5" android:pathData="M74,26a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <!-- Arms raised high in V shape -->
+    <path android:fillColor="#F3C6A5" android:pathData="M56,14l16,24l-5,4l-16,-24z M104,14l-16,24l5,4l16,-24z"/>
+    <path android:fillColor="#16A34A" android:pathData="M68,38h24v26h-24z"/>
+    <!-- Legs jumped wide -->
+    <path android:fillColor="#1E293B" android:pathData="M68,64l-16,32l9,3l16,-32z M92,64l16,32l-9,3l-16,-32z"/>
+</vector>

@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,96h128v4h-128z"/>
+    <!-- Bench -->
+    <path android:fillColor="#475569" android:pathData="M42,74h76v7h-76z M54,81h6v15h-6z M100,81h6v15h-6z"/>
+    <!-- Rack uprights -->
+    <path android:fillColor="#94A3B8" android:pathData="M46,36h5v60h-5z M109,36h5v60h-5z"/>
+    <!-- Lifter body lying on bench -->
+    <path android:fillColor="#F3C6A5" android:pathData="M38,67a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M52,65h34v9h-34z"/>
+    <path android:fillColor="#1E293B" android:pathData="M86,66h24v8h-24z M104,74h8v20h-8z"/>
+    <!-- Arms pressing bar -->
+    <path android:fillColor="#F3C6A5" android:pathData="M62,38h6v27h-6z M80,38h6v27h-6z"/>
+    <!-- Barbell & Plates -->
+    <path android:fillColor="#334155" android:pathData="M24,35h112v4h-112z"/>
+    <path android:fillColor="#0E633C" android:pathData="M28,22h7v30h-7z M37,26h5v22h-5z M125,22h7v30h-7z M118,26h5v22h-5z"/>
+</vector>

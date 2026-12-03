@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,96h128v4h-128z"/>
+    <!-- Flat bench -->
+    <path android:fillColor="#475569" android:pathData="M36,72h76v7h-76z M44,79h6v17h-6z M98,79h6v17h-6z"/>
+    <!-- Lifter lying on bench -->
+    <path android:fillColor="#F3C6A5" android:pathData="M42,64a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M56,62h32v10h-32z"/>
+    <path android:fillColor="#1E293B" android:pathData="M88,64h22v8h-22z M104,70h8v24h-8z"/>
+    <!-- Upper arms vertical & forearms angled toward forehead -->
+    <path android:fillColor="#F3C6A5" android:pathData="M62,40h6v22h-6z M44,40h20v6h-20z"/>
+    <!-- EZ-bar over forehead -->
+    <path android:fillColor="#0E633C" android:pathData="M36,34h12v14h-12z"/>
+</vector>

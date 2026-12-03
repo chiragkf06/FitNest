@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,98h128v4h-128z"/>
+    <!-- Treadmill belt & console -->
+    <path android:fillColor="#475569" android:pathData="M34,88h82v10h-82z M104,40h7v48h-7z M92,36h22v7h-22z"/>
+    <path android:fillColor="#0E633C" android:pathData="M96,38h14v3h-14z"/>
+    <!-- Person walking -->
+    <path android:fillColor="#F3C6A5" android:pathData="M68,24a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M66,36h16v24h-16z"/>
+    <path android:fillColor="#1E293B" android:pathData="M62,60h9v28h-9z M76,60l12,26l-8,3l-12,-26z"/>
+    <path android:fillColor="#F3C6A5" android:pathData="M78,42h18v5h-18z"/>
+</vector>

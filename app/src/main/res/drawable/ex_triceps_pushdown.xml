@@ -1,0 +1,20 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,98h128v4h-128z"/>
+    <!-- Cable Stack -->
+    <path android:fillColor="#64748B" android:pathData="M34,16h12v82h-12z M34,16h34v6h-34z"/>
+    <path android:fillColor="#0E633C" android:pathData="M36,42h8v24h-8z"/>
+    <!-- Cable Line -->
+    <path android:fillColor="#94A3B8" android:pathData="M62,22h2v38h-2z"/>
+    <!-- Person pushing rope down -->
+    <path android:fillColor="#F3C6A5" android:pathData="M82,24a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M78,36h18v28h-18z"/>
+    <path android:fillColor="#1E293B" android:pathData="M79,64h8v32h-8z M89,64h8v32h-8z"/>
+    <!-- Arm pushing down -->
+    <path android:fillColor="#F3C6A5" android:pathData="M62,46h16v6h-16z M60,46h6v18h-6z"/>
+    <path android:fillColor="#334155" android:pathData="M56,62h12v5h-12z"/>
+</vector>

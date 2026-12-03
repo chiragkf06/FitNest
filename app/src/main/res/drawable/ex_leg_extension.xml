@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,98h128v4h-128z"/>
+    <!-- Leg extension chair -->
+    <path android:fillColor="#64748B" android:pathData="M44,40h7v32h-7z M44,68h42v7h-42z M50,75h6v23h-6z M78,75h6v23h-6z"/>
+    <!-- Seated person extending legs straight out -->
+    <path android:fillColor="#F3C6A5" android:pathData="M56,28a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M54,40h16v26h-16z"/>
+    <path android:fillColor="#1E293B" android:pathData="M68,58h48v9h-48z"/>
+    <!-- Roller pad under ankles -->
+    <path android:fillColor="#0E633C" android:pathData="M108,65h10v7h-10z"/>
+</vector>

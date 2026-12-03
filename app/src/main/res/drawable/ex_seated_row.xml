@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,96h128v4h-128z"/>
+    <!-- Cable row bench & stack -->
+    <path android:fillColor="#64748B" android:pathData="M24,24h10v72h-10z M48,76h68v6h-68z M56,82h6v14h-6z M104,82h6v14h-6z"/>
+    <path android:fillColor="#0E633C" android:pathData="M26,44h6v26h-6z"/>
+    <path android:fillColor="#94A3B8" android:pathData="M34,60h38v2h-38z"/>
+    <!-- Person seated pulling row -->
+    <path android:fillColor="#F3C6A5" android:pathData="M90,34a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M86,46h18v26h-18z"/>
+    <path android:fillColor="#1E293B" android:pathData="M56,69h36v8h-36z"/>
+    <path android:fillColor="#F3C6A5" android:pathData="M70,56h18v6h-18z"/>
+</vector>

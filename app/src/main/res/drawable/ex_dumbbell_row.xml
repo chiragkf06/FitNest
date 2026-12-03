@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,96h128v4h-128z"/>
+    <!-- Flat bench -->
+    <path android:fillColor="#475569" android:pathData="M36,70h66v7h-66z M44,77h6v19h-6z M88,77h6v19h-6z"/>
+    <!-- Person bent over rowing dumbbell -->
+    <path android:fillColor="#F3C6A5" android:pathData="M92,38a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M58,48h34v12h-34z"/>
+    <path android:fillColor="#1E293B" android:pathData="M50,54h14v16h-14z M44,68h18v7h-18z M104,58h8v38h-8z"/>
+    <!-- Supporting arm & rowing arm -->
+    <path android:fillColor="#F3C6A5" android:pathData="M84,54h6v18h-6z M68,54h6v24h-6z"/>
+    <!-- Dumbbell -->
+    <path android:fillColor="#0E633C" android:pathData="M62,76h18v7h-18z"/>
+</vector>

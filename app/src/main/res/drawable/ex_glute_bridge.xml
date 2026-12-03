@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <!-- Mat -->
+    <path android:fillColor="#DCFCE7" android:pathData="M20,90h120v7h-120z"/>
+    <!-- Head & shoulders on mat -->
+    <path android:fillColor="#F3C6A5" android:pathData="M28,74a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <!-- Torso lifted diagonally in bridge -->
+    <path android:fillColor="#16A34A" android:pathData="M42,74l36,-22l6,10l-36,22z"/>
+    <!-- Thighs & shins planted -->
+    <path android:fillColor="#1E293B" android:pathData="M78,52h28v10h-28z M98,58h9v32h-9z"/>
+</vector>

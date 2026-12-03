@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,98h128v4h-128z"/>
+    <!-- Standing person holding dumbbell overhead/behind head -->
+    <path android:fillColor="#F3C6A5" android:pathData="M74,30a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M68,42h24v26h-24z"/>
+    <path android:fillColor="#1E293B" android:pathData="M69,68h10v30h-10z M81,68h10v30h-10z"/>
+    <!-- Elbows bent high behind head -->
+    <path android:fillColor="#F3C6A5" android:pathData="M62,20h6v24h-6z M92,20h6v24h-6z"/>
+    <path android:fillColor="#0E633C" android:pathData="M72,12h16v12h-16z"/>
+</vector>

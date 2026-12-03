@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,98h128v4h-128z"/>
+    <!-- Squatting person with barbell across shoulders -->
+    <path android:fillColor="#F3C6A5" android:pathData="M74,26a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <!-- Barbell behind neck -->
+    <path android:fillColor="#334155" android:pathData="M34,37h92v4h-92z"/>
+    <path android:fillColor="#0E633C" android:pathData="M30,27h7v24h-7z M123,27h7v24h-7z"/>
+    <!-- Torso -->
+    <path android:fillColor="#16A34A" android:pathData="M68,38h24v24h-24z"/>
+    <!-- Hands holding bar -->
+    <path android:fillColor="#F3C6A5" android:pathData="M56,37h8v14h-8z M96,37h8v14h-8z"/>
+    <!-- Deep squat thighs & shins -->
+    <path android:fillColor="#1E293B" android:pathData="M54,60h22v10h-22z M84,60h22v10h-22z M54,68h10v28h-10z M96,68h10v28h-10z"/>
+</vector>

@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#DCFCE7" android:pathData="M48,92h72v6h-72z"/>
+    <!-- Cable Stack -->
+    <path android:fillColor="#64748B" android:pathData="M28,16h12v82h-12z M28,16h34v6h-34z"/>
+    <path android:fillColor="#0E633C" android:pathData="M30,40h8v24h-8z"/>
+    <path android:fillColor="#94A3B8" android:pathData="M56,22h2v28h-2z"/>
+    <!-- Kneeling person crunching down -->
+    <path android:fillColor="#F3C6A5" android:pathData="M54,48a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M64,54l22,12l-6,12l-22,-12z"/>
+    <path android:fillColor="#1E293B" android:pathData="M78,68h18v22h-18z M78,86h28v7h-28z"/>
+</vector>

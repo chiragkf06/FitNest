@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <!-- Mat -->
+    <path android:fillColor="#DCFCE7" android:pathData="M20,90h120v7h-120z"/>
+    <!-- Superman prone back extension -->
+    <path android:fillColor="#F3C6A5" android:pathData="M104,54a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <!-- Chest & legs arched upward -->
+    <path android:fillColor="#16A34A" android:pathData="M62,74l40,-14l4,10l-40,14z"/>
+    <!-- Arms extended forward & up -->
+    <path android:fillColor="#F3C6A5" android:pathData="M110,56l26,-12l3,6l-26,12z"/>
+    <!-- Legs lifted off mat -->
+    <path android:fillColor="#1E293B" android:pathData="M24,62l40,12l-3,9l-40,-12z"/>
+</vector>

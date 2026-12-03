@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,98h128v4h-128z"/>
+    <!-- Angled Leg Press Frame -->
+    <path android:fillColor="#64748B" android:pathData="M34,64l26,24l-5,5l-26,-24z M54,88h58v6h-58z M104,40h7v54h-7z"/>
+    <!-- Person seated pushing sled -->
+    <path android:fillColor="#F3C6A5" android:pathData="M34,48a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M44,58l14,18l-10,6l-14,-18z"/>
+    <path android:fillColor="#1E293B" android:pathData="M56,70l38,-24l5,8l-38,24z"/>
+    <!-- Foot plate & weight plate -->
+    <path android:fillColor="#475569" android:pathData="M94,30h7v28h-7z"/>
+    <path android:fillColor="#0E633C" android:pathData="M104,26h10v20h-10z"/>
+</vector>

@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,96h128v4h-128z"/>
+    <!-- Reclined bench -->
+    <path android:fillColor="#475569" android:pathData="M46,76l22,-26l5,5l-22,26z M70,76h32v6h-32z M54,78h6v18h-6z M94,82h6v14h-6z"/>
+    <!-- Person reclined curling dumbbells -->
+    <path android:fillColor="#F3C6A5" android:pathData="M48,38a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M52,48l16,-3l10,25l-12,4z"/>
+    <path android:fillColor="#1E293B" android:pathData="M70,68h28v8h-28z M92,76h8v18h-8z"/>
+    <!-- Arms hanging & curling -->
+    <path android:fillColor="#F3C6A5" android:pathData="M66,52h6v24h-6z"/>
+    <path android:fillColor="#0E633C" android:pathData="M62,74h14v7h-14z"/>
+</vector>

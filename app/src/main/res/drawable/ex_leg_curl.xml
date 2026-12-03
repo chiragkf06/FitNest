@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,98h128v4h-128z"/>
+    <!-- Prone leg curl machine -->
+    <path android:fillColor="#64748B" android:pathData="M36,68h62v7h-62z M44,75h6v23h-6z M88,75h6v23h-6z"/>
+    <!-- Person lying face-down curling legs up -->
+    <path android:fillColor="#F3C6A5" android:pathData="M34,54a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M48,56h30v12h-30z"/>
+    <path android:fillColor="#1E293B" android:pathData="M78,58h24v9h-24z M98,34h9v28h-9z"/>
+    <!-- Roller pad -->
+    <path android:fillColor="#0E633C" android:pathData="M104,34h12v8h-12z"/>
+    <path android:fillColor="#F3C6A5" android:pathData="M40,66h6v18h-6z"/>
+</vector>

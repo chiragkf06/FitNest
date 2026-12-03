@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,98h128v4h-128z"/>
+    <!-- Steep Incline Treadmill -->
+    <path android:fillColor="#475569" android:pathData="M32,88l82,-18l3,9l-82,18z M108,34h7v42h-7z M96,30h22v7h-22z"/>
+    <!-- Person climbing incline -->
+    <path android:fillColor="#F3C6A5" android:pathData="M66,20a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M64,32l16,-2l4,24l-16,2z"/>
+    <path android:fillColor="#1E293B" android:pathData="M62,56h8v28h-8z M76,54l12,20l-8,4l-12,-20z"/>
+    <path android:fillColor="#F3C6A5" android:pathData="M78,36h22v5h-22z"/>
+</vector>

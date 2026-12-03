@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <!-- Mat -->
+    <path android:fillColor="#DCFCE7" android:pathData="M20,90h120v7h-120z"/>
+    <!-- Standing quad/hamstring stretch & overhead reach -->
+    <path android:fillColor="#F3C6A5" android:pathData="M74,22a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <!-- Arms reaching overhead gently -->
+    <path android:fillColor="#F3C6A5" android:pathData="M60,12l12,24l-5,3l-12,-24z M100,12l-12,24l5,3l12,-24z"/>
+    <path android:fillColor="#16A34A" android:pathData="M70,34h20v26h-20z"/>
+    <path android:fillColor="#1E293B" android:pathData="M70,60h9v30h-9z M81,60h9v30h-9z"/>
+</vector>

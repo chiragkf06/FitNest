@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,96h128v4h-128z"/>
+    <!-- Flat bench -->
+    <path android:fillColor="#475569" android:pathData="M44,68h44v7h-44z M50,75h6v21h-6z M76,75h6v21h-6z"/>
+    <!-- Seated person leaning forward -->
+    <path android:fillColor="#F3C6A5" android:pathData="M78,32a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M62,42l20,2l-6,22l-16,-4z"/>
+    <path android:fillColor="#1E293B" android:pathData="M64,62h28v8h-28z M86,68h8v26h-8z"/>
+    <!-- Arm braced on thigh curling dumbbell -->
+    <path android:fillColor="#F3C6A5" android:pathData="M82,48h6v28h-6z"/>
+    <path android:fillColor="#0E633C" android:pathData="M78,74h14v7h-14z"/>
+</vector>

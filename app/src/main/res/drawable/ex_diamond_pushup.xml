@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <!-- Mat -->
+    <path android:fillColor="#DCFCE7" android:pathData="M20,90h120v7h-120z"/>
+    <!-- Front-3/4 narrow diamond push-up -->
+    <path android:fillColor="#F3C6A5" android:pathData="M74,36a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M62,48h36v16h-36z"/>
+    <!-- Elbows flared slightly, hands together in center -->
+    <path android:fillColor="#F3C6A5" android:pathData="M56,52l18,36l6,-3l-18,-36z M104,52l-18,36l-6,-3l18,-36z"/>
+    <path android:fillColor="#1E293B" android:pathData="M66,64h28v10h-28z"/>
+    <!-- Diamond hand marker -->
+    <path android:fillColor="#0E633C" android:pathData="M74,84h12v5h-12z"/>
+</vector>

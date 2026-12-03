@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M24,98h112v4h-112z"/>
+    <!-- Side-angle bodyweight air squat -->
+    <path android:fillColor="#F3C6A5" android:pathData="M66,30a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M56,42l18,-2l-6,26l-18,2z"/>
+    <!-- Arms extended forward for balance -->
+    <path android:fillColor="#F3C6A5" android:pathData="M72,42h34v6h-34z"/>
+    <!-- Deep squat legs -->
+    <path android:fillColor="#1E293B" android:pathData="M52,64h34v9h-34z M78,68h9v28h-9z"/>
+</vector>

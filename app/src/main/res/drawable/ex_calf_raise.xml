@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,98h128v4h-128z"/>
+    <!-- Calf raise step block -->
+    <path android:fillColor="#64748B" android:pathData="M60,88h40v10h-40z"/>
+    <!-- Standing person up on tiptoes -->
+    <path android:fillColor="#F3C6A5" android:pathData="M74,18a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M70,30h20v26h-20z"/>
+    <path android:fillColor="#1E293B" android:pathData="M71,56h8v24h-8z M81,56h8v24h-8z"/>
+    <!-- Tiplifted ankles/feet -->
+    <path android:fillColor="#F3C6A5" android:pathData="M73,80h5v8h-5z M82,80h5v8h-5z"/>
+    <!-- Dumbbells held at sides -->
+    <path android:fillColor="#0E633C" android:pathData="M58,54h10v6h-10z M92,54h10v6h-10z"/>
+    <path android:fillColor="#F3C6A5" android:pathData="M63,34h5v22h-5z M92,34h5v22h-5z"/>
+</vector>

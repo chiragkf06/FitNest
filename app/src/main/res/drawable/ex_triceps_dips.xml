@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,96h128v4h-128z"/>
+    <!-- Bench behind -->
+    <path android:fillColor="#475569" android:pathData="M28,62h38v7h-38z M34,69h6v27h-6z M56,69h6v27h-6z"/>
+    <!-- Person doing dips -->
+    <path android:fillColor="#F3C6A5" android:pathData="M66,34a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M64,46h16v24h-16z"/>
+    <!-- Arm braced on bench -->
+    <path android:fillColor="#F3C6A5" android:pathData="M54,48h12v6h-12z M54,48h6v15h-6z"/>
+    <!-- Legs bent forward -->
+    <path android:fillColor="#1E293B" android:pathData="M78,64h26v8h-26z M98,68h8v26h-8z"/>
+</vector>

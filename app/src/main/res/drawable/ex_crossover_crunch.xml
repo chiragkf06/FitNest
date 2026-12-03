@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <!-- Mat -->
+    <path android:fillColor="#DCFCE7" android:pathData="M20,90h120v7h-120z"/>
+    <!-- Lying torso slightly curled -->
+    <path android:fillColor="#F3C6A5" android:pathData="M30,72a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M42,74h34v12h-34z"/>
+    <!-- One bent leg planted, other knee raised toward chest -->
+    <path android:fillColor="#1E293B" android:pathData="M76,76l26,-16l6,8l-26,16z M100,62h8v28h-8z M74,64l22,-16l5,6l-22,16z"/>
+    <!-- Arm reaching across -->
+    <path android:fillColor="#F3C6A5" android:pathData="M46,66l22,-12l4,5l-22,12z"/>
+</vector>

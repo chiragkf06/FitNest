@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <!-- Mat -->
+    <path android:fillColor="#DCFCE7" android:pathData="M20,90h120v7h-120z"/>
+    <!-- Inverted V pike push-up -->
+    <path android:fillColor="#F3C6A5" android:pathData="M96,62a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <!-- Torso angled up to high hips -->
+    <path android:fillColor="#16A34A" android:pathData="M70,32l28,32l-9,7l-28,-32z"/>
+    <!-- Legs angled down to feet -->
+    <path android:fillColor="#1E293B" android:pathData="M34,82l36,-50l8,6l-36,50z"/>
+    <!-- Arms bent near head -->
+    <path android:fillColor="#F3C6A5" android:pathData="M98,68h7v22h-7z"/>
+</vector>

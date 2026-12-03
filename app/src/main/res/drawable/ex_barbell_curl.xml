@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,98h128v4h-128z"/>
+    <!-- Standing person -->
+    <path android:fillColor="#F3C6A5" android:pathData="M74,22a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M68,34h24v28h-24z"/>
+    <path android:fillColor="#1E293B" android:pathData="M69,62h10v34h-10z M81,62h10v34h-10z"/>
+    <!-- Forearms curled up -->
+    <path android:fillColor="#F3C6A5" android:pathData="M60,38h7v16h-7z M93,38h7v16h-7z"/>
+    <!-- Barbell curled at chest -->
+    <path android:fillColor="#334155" android:pathData="M42,46h76v4h-76z"/>
+    <path android:fillColor="#0E633C" android:pathData="M40,39h6v18h-6z M114,39h6v18h-6z"/>
+</vector>

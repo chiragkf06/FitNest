@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M44,98h72v4h-72z"/>
+    <!-- Standing runner raising one knee high -->
+    <path android:fillColor="#F3C6A5" android:pathData="M74,20a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M70,32h18v26h-18z"/>
+    <!-- Supporting leg + high raised knee -->
+    <path android:fillColor="#1E293B" android:pathData="M70,58h9v38h-9z M80,58h22v8h-22z M94,64h8v24h-8z"/>
+    <!-- Pumping arms -->
+    <path android:fillColor="#F3C6A5" android:pathData="M60,34h10v6h-10z M60,24h6v12h-6z M88,36h10v6h-10z"/>
+</vector>

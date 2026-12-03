@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#DCFCE7" android:pathData="M20,90h120v7h-120z"/>
+    <!-- Head -->
+    <path android:fillColor="#F3C6A5" android:pathData="M108,54a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <!-- Rigid horizontal torso -->
+    <path android:fillColor="#16A34A" android:pathData="M68,62h40v11h-40z"/>
+    <!-- Straight legs -->
+    <path android:fillColor="#1E293B" android:pathData="M30,68l38,-6l2,9l-38,6z"/>
+    <!-- Forearms supporting on mat -->
+    <path android:fillColor="#F3C6A5" android:pathData="M98,68h7v20h-7z M98,84h18v6h-18z"/>
+    <path android:fillColor="#334155" android:pathData="M26,76h8v14h-8z"/>
+</vector>

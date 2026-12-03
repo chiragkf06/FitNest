@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <!-- Exercise mat -->
+    <path android:fillColor="#DCFCE7" android:pathData="M20,90h120v7h-120z"/>
+    <!-- Head -->
+    <path android:fillColor="#F3C6A5" android:pathData="M110,46a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <!-- Torso angled in push-up -->
+    <path android:fillColor="#16A34A" android:pathData="M72,58l36,-8l2,10l-36,8z"/>
+    <!-- Legs -->
+    <path android:fillColor="#1E293B" android:pathData="M32,76l42,-14l3,9l-42,14z"/>
+    <!-- Arms supporting -->
+    <path android:fillColor="#F3C6A5" android:pathData="M100,56h7v34h-7z"/>
+    <path android:fillColor="#334155" android:pathData="M28,83h10v7h-10z"/>
+</vector>

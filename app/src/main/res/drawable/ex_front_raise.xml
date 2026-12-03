@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,98h128v4h-128z"/>
+    <!-- Side profile raising dumbbells forward -->
+    <path android:fillColor="#F3C6A5" android:pathData="M56,22a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M54,34h16v28h-16z"/>
+    <path android:fillColor="#1E293B" android:pathData="M55,62h14v34h-14z"/>
+    <!-- Arm raised forward -->
+    <path android:fillColor="#F3C6A5" android:pathData="M70,36h36v6h-36z"/>
+    <path android:fillColor="#0E633C" android:pathData="M104,33h10v12h-10z"/>
+</vector>
