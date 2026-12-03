@@ -16,7 +16,6 @@ import com.example.fitnest.R
 import com.example.fitnest.data.FitNestRepository
 import com.example.fitnest.data.WorkoutCatalog
 import com.example.fitnest.databinding.FragmentWorkoutBinding
-import com.example.fitnest.ui.activities.NotificationsActivity
 import com.example.fitnest.ui.activities.WorkoutExercisesActivity
 import com.example.fitnest.ui.adapters.WorkoutCategoryAdapter
 import kotlinx.coroutines.launch
@@ -56,10 +55,6 @@ class WorkoutFragment : Fragment() {
 
         binding.btnBack.setOnClickListener {
             (activity as? MainActivity)?.selectNavigationTab(R.id.nav_home)
-        }
-
-        binding.btnNotifications.setOnClickListener {
-            startActivity(Intent(requireContext(), NotificationsActivity::class.java))
         }
 
         viewLifecycleOwner.lifecycleScope.launch {

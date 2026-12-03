@@ -150,8 +150,11 @@ class SessionManager(context: Context) {
         }
     }
 
-    fun getFriendRequests(): MutableList<FriendRequest> {
-        val json = prefs.getString(KEY_FRIEND_REQUESTS, null) ?: return mutableListOf()
+    fun getFriendRequests(uid: String = getUid()): MutableList<FriendRequest> {
+        val scopedKey = if (uid.isNotBlank()) "friend_requests_$uid" else KEY_FRIEND_REQUESTS
+        val json = prefs.getString(scopedKey, null)
+            ?: prefs.getString(KEY_FRIEND_REQUESTS, null)
+            ?: return mutableListOf()
         return try {
             val type = object : TypeToken<MutableList<FriendRequest>>() {}.type
             gson.fromJson<MutableList<FriendRequest>>(json, type) ?: mutableListOf()
@@ -160,8 +163,9 @@ class SessionManager(context: Context) {
         }
     }
 
-    fun saveFriendRequests(list: List<FriendRequest>) {
-        prefs.edit().putString(KEY_FRIEND_REQUESTS, gson.toJson(list)).apply()
+    fun saveFriendRequests(list: List<FriendRequest>, uid: String = getUid()) {
+        val scopedKey = if (uid.isNotBlank()) "friend_requests_$uid" else KEY_FRIEND_REQUESTS
+        prefs.edit().putString(scopedKey, gson.toJson(list)).apply()
     }
 
     fun isDateSeeded(dateKey: String): Boolean =
@@ -225,7 +229,12 @@ class SessionManager(context: Context) {
     fun getAllLocalAccounts(): List<LocalRegisteredAccount> = getLocalAccountsMap().values.toList()
 
     fun verifyLocalPassword(account: LocalRegisteredAccount, password: String): Boolean {
-        return account.passwordHash == hashPassword(password)
+        return if (account.passwordHash.contains(":")) {
+            val parts = account.passwordHash.split(":", limit = 2)
+            parts.size == 2 && hashPassword(password, parts[0]) == account.passwordHash
+        } else {
+            account.passwordHash == legacySha256(password)
+        }
     }
 
     private fun getLocalAccountsMap(): Map<String, LocalRegisteredAccount> {
@@ -238,8 +247,16 @@ class SessionManager(context: Context) {
         }
     }
 
-    private fun hashPassword(password: String): String {
-        val bytes = MessageDigest.getInstance("SHA-256").digest(password.toByteArray(Charsets.UTF_8))
+    private fun hashPassword(
+        password: String,
+        salt: String = java.util.UUID.randomUUID().toString().replace("-", "").take(16)
+    ): String {
+        val digest = legacySha256("$salt:$password")
+        return "$salt:$digest"
+    }
+
+    private fun legacySha256(input: String): String {
+        val bytes = MessageDigest.getInstance("SHA-256").digest(input.toByteArray(Charsets.UTF_8))
         return bytes.joinToString("") { "%02x".format(it) }
     }
 
@@ -248,7 +265,7 @@ class SessionManager(context: Context) {
             key == KEY_DARK_MODE ||
                 key == KEY_IMPERIAL_UNITS ||
                 key == KEY_LOCAL_ACCOUNTS ||
-                key == KEY_FRIEND_REQUESTS ||
+                key.startsWith("friend_requests_") ||
                 key.startsWith(KEY_USER_PROFILE_PREFIX) ||
                 key.startsWith(KEY_USER_MEALS_PREFIX) ||
                 key.startsWith(KEY_USER_NOTIFS_PREFIX)

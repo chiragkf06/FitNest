@@ -24,8 +24,8 @@ class ProgressActivity : AppCompatActivity() {
     private lateinit var binding: ActivityProgressBinding
     private lateinit var repo: FitNestRepository
     private var currentProfile: UserProfile? = null
-    private var todayCalories: Int = 0
     private var weeklyCalorieHistory: List<Pair<String, Int>> = emptyList()
+    private var monthlyCalorieHistory: List<Pair<String, Int>> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,9 +71,10 @@ class ProgressActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val profile = repo.getUserProfile()
             val history = repo.getWeeklyCaloriesHistory()
+            val monthly = repo.getMonthlyCaloriesHistory()
             if (isFinishing || isDestroyed) return@launch
             weeklyCalorieHistory = history
-            todayCalories = history.lastOrNull()?.second ?: 0
+            monthlyCalorieHistory = monthly
             currentProfile = profile
             bindWeightTrend(profile)
             applyPeriodData("Week")
@@ -81,17 +82,21 @@ class ProgressActivity : AppCompatActivity() {
     }
 
     private fun bindWeightTrend(profile: UserProfile) {
+        val isImperial = repo.session.isImperialUnits()
+        val unitLabel = if (isImperial) "lbs" else "kg"
+        fun toDisplay(kg: Double): Double = if (isImperial) kg * 2.2046226 else kg
+
         binding.tvWeightCurrent.text = if (profile.weightKg > 0.0) {
-            String.format(Locale.US, "%.1f kg", profile.weightKg)
+            String.format(Locale.US, "%.1f %s", toDisplay(profile.weightKg), unitLabel)
         } else {
-            "-- kg"
+            "-- $unitLabel"
         }
         val history = profile.weightHistory
         binding.tvWeightDelta.text = when {
             history.size >= 2 -> {
-                val delta = history.last().weightKg - history.first().weightKg
+                val delta = toDisplay(history.last().weightKg - history.first().weightKg)
                 val sign = if (delta > 0) "+" else ""
-                String.format(Locale.US, "%s%.1f kg", sign, delta)
+                String.format(Locale.US, "%s%.1f %s", sign, delta, unitLabel)
             }
             history.size == 1 -> "Starting weight"
             else -> "No logs yet"
@@ -109,7 +114,7 @@ class ProgressActivity : AppCompatActivity() {
             val entry = history.getOrNull(i)
             if (entry != null) {
                 tv.visibility = View.VISIBLE
-                tv.text = String.format(Locale.US, "%.1f\n%s", entry.weightKg, entry.dayLabel)
+                tv.text = String.format(Locale.US, "%.1f\n%s", toDisplay(entry.weightKg), entry.dayLabel)
             } else {
                 tv.visibility = View.INVISIBLE
             }
@@ -143,32 +148,41 @@ class ProgressActivity : AppCompatActivity() {
     private fun applyPeriodData(period: String) {
         val profile = currentProfile ?: UserProfile()
         val nf = NumberFormat.getNumberInstance(Locale.US)
-        val labels = if (weeklyCalorieHistory.size == 7) {
-            weeklyCalorieHistory.map { it.first }.toTypedArray()
+        val series = when (period) {
+            "Month" -> monthlyCalorieHistory.ifEmpty { weeklyCalorieHistory }
+            "Year" -> monthlyCalorieHistory.ifEmpty { weeklyCalorieHistory }
+            else -> weeklyCalorieHistory
+        }
+        val labels = if (series.isNotEmpty()) {
+            series.map { it.first }.toTypedArray()
         } else {
             arrayOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
         }
-        val weekPoints = if (weeklyCalorieHistory.size == 7) {
-            weeklyCalorieHistory.map { it.second.toFloat() }.toFloatArray()
+        val points = if (series.isNotEmpty()) {
+            series.map { it.second.toFloat() }.toFloatArray()
         } else {
-            FloatArray(7) { 0f }
+            FloatArray(labels.size) { 0f }
         }
-        val activeDays = weekPoints.filter { it > 0f }
+        val activeDays = points.filter { it > 0f }
         val avg = if (activeDays.isNotEmpty()) activeDays.average().roundToInt() else 0
-        val maxVal = (weekPoints.maxOrNull() ?: 0f)
+        val maxVal = (points.maxOrNull() ?: 0f)
         val maxChart = maxOf(profile.dailyCalorieGoal.toFloat(), maxVal + 200f, 1500f)
 
-        binding.tvAvgCalories.text = if (avg > 0) "Avg. $avg kcal" else "No calories logged yet"
-        binding.progressChartView.setChartData(
-            weekPoints,
-            labels,
-            0f,
-            maxChart
-        )
+        binding.tvAvgCalories.text = when {
+            avg <= 0 -> "No calories logged yet"
+            period == "Month" -> "4-Wk Avg. $avg kcal"
+            period == "Year" -> "Recent Avg. $avg kcal"
+            else -> "Avg. $avg kcal"
+        }
+        if (activeDays.isEmpty()) {
+            binding.progressChartView.setChartData(floatArrayOf(), emptyArray(), 0f, maxChart)
+        } else {
+            binding.progressChartView.setChartData(points, labels, 0f, maxChart)
+        }
 
         val periodLabel = when (period) {
-            "Month" -> "Logged (Current Week)"
-            "Year" -> "Logged (Current Week)"
+            "Month" -> "Current Week / Month"
+            "Year" -> "Current Week / Year"
             else -> "This Week"
         }
         binding.tvWorkoutsCount.text = profile.weeklyWorkouts.toString()
@@ -179,10 +193,15 @@ class ProgressActivity : AppCompatActivity() {
 
     private fun showUpdateWeightDialog() {
         val profile = currentProfile ?: return
+        val isImperial = repo.session.isImperialUnits()
+        val unitLabel = if (isImperial) "lbs" else "kg"
+        val displayWeight = if (isImperial) profile.weightKg * 2.2046226 else profile.weightKg
         val input = EditText(this).apply {
-            hint = "Current weight (kg)"
+            hint = "Current weight ($unitLabel)"
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-            setText(profile.weightKg.toString())
+            if (profile.weightKg > 0.0) {
+                setText(String.format(Locale.US, "%.1f", displayWeight))
+            }
             setPadding(48, 28, 48, 16)
         }
         val dialog = AlertDialog.Builder(this)
@@ -194,15 +213,16 @@ class ProgressActivity : AppCompatActivity() {
 
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val weight = input.text.toString().toDoubleOrNull()
-                if (weight == null || weight !in 25.0..300.0) {
-                    input.error = "Enter a valid weight (25-300 kg)"
+                val entered = input.text.toString().toDoubleOrNull()
+                val weightKg = if (entered != null && isImperial) entered * 0.45359237 else entered
+                if (weightKg == null || weightKg !in 25.0..300.0) {
+                    input.error = if (isImperial) "Enter a valid weight (55-660 lbs)" else "Enter a valid weight (25-300 kg)"
                     input.requestFocus()
                     return@setOnClickListener
                 }
                 dialog.dismiss()
                 lifecycleScope.launch {
-                    val updated = repo.updateBodyMetrics(weight, profile.heightCm)
+                    val updated = repo.updateBodyMetrics(weightKg, profile.heightCm)
                     if (isFinishing || isDestroyed) return@launch
                     currentProfile = updated
                     bindWeightTrend(updated)

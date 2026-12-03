@@ -25,7 +25,8 @@ service cloud.firestore {
         allow read, update, delete: if request.auth != null && request.auth.uid == userId;
         allow create: if request.auth != null && (
           request.auth.uid == userId ||
-          (request.resource.data.type == "friend_request" &&
+          ((request.resource.data.type == "friend_request" ||
+            request.resource.data.type == "leaderboard") &&
            request.resource.data.relatedUid == request.auth.uid)
         );
       }

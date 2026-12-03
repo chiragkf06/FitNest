@@ -133,7 +133,8 @@ data class NotificationModel(
     val relatedUid: String = "",
     val relatedName: String = "",
     val requestId: String = "",
-    val requestStatus: String = ""
+    val requestStatus: String = "",
+    val isRead: Boolean = false
 )
 
 data class WeightEntry(
@@ -162,6 +163,8 @@ data class UserProfile(
     val weeklySteps: Int = 0,
     val weeklyWorkouts: Int = 0,
     val hydrationMl: Int = 0,
+    val hydrationDate: String = "",
+    val weekStartDate: String = "",
     val streakDays: Int = 0,
     val lastActiveDate: String = "",
     val mealsScanned: Int = 0,
@@ -251,3 +254,28 @@ data class UserProfile(
         }
     }
 }
+
+data class ChallengeModel(
+    val id: String,
+    val title: String,
+    val description: String,
+    val badgeText: String,
+    val currentProgress: Int,
+    val targetProgress: Int,
+    val unitLabel: String,
+    val actionLabel: String,
+    val isCompleted: Boolean = false,
+    val isJoined: Boolean = false,
+    val type: String
+)
+
+data class AchievementModel(
+    val id: String,
+    val title: String,
+    val description: String,
+    val iconRes: Int,
+    val currentProgress: Int,
+    val targetProgress: Int,
+    val progressLabel: String,
+    val isUnlocked: Boolean
+)

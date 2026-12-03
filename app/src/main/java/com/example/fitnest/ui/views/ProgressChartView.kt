@@ -13,10 +13,10 @@ class ProgressChartView @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
 
-    private var dataPoints = floatArrayOf(1800f, 2150f, 1950f, 2400f, 2100f, 2250f, 2050f)
-    private var days = arrayOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+    private var dataPoints = floatArrayOf()
+    private var days = arrayOf<String>()
     private var maxVal = 2600f
-    private var minVal = 1600f
+    private var minVal = 0f
 
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -62,7 +62,7 @@ class ProgressChartView @JvmOverloads constructor(
         minValue: Float = 1500f,
         maxValue: Float = 2700f
     ) {
-        if (points.size < 2 || points.size != labels.size) return
+        if (points.size != labels.size) return
         dataPoints = points
         days = labels
         minVal = minValue
@@ -72,11 +72,14 @@ class ProgressChartView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        if (dataPoints.size < 2) return
-
         val density = resources.displayMetrics.density
         linePaint.strokeWidth = 3f * density
         textPaint.textSize = 11f * density
+
+        if (dataPoints.isEmpty()) {
+            canvas.drawText("No data logged yet", width / 2f, height / 2f, textPaint)
+            return
+        }
 
         val leftPadding = 24f * density
         val rightPadding = 24f * density
@@ -88,7 +91,6 @@ class ProgressChartView @JvmOverloads constructor(
 
         if (chartWidth <= 0 || chartHeight <= 0) return
 
-        val stepX = chartWidth / (dataPoints.size - 1)
         val range = (maxVal - minVal).coerceAtLeast(1f)
 
         // Draw dotted guidelines
@@ -99,11 +101,18 @@ class ProgressChartView @JvmOverloads constructor(
 
         // Calculate points
         val points = mutableListOf<PointF>()
-        for (i in dataPoints.indices) {
-            val x = leftPadding + i * stepX
-            val ratio = (dataPoints[i] - minVal) / range
+        if (dataPoints.size == 1) {
+            val ratio = (dataPoints[0] - minVal) / range
             val y = topPadding + chartHeight * (1f - ratio.coerceIn(0f, 1f))
-            points.add(PointF(x, y))
+            points.add(PointF(leftPadding + chartWidth / 2f, y))
+        } else {
+            val stepX = chartWidth / (dataPoints.size - 1)
+            for (i in dataPoints.indices) {
+                val x = leftPadding + i * stepX
+                val ratio = (dataPoints[i] - minVal) / range
+                val y = topPadding + chartHeight * (1f - ratio.coerceIn(0f, 1f))
+                points.add(PointF(x, y))
+            }
         }
 
         // Build smooth curve path

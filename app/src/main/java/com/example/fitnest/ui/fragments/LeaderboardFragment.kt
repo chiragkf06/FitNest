@@ -17,7 +17,6 @@ import com.example.fitnest.R
 import com.example.fitnest.data.FitNestRepository
 import com.example.fitnest.databinding.FragmentLeaderboardBinding
 import com.example.fitnest.model.LeaderboardUser
-import com.example.fitnest.ui.activities.NotificationsActivity
 import com.example.fitnest.ui.adapters.LeaderboardAdapter
 import kotlinx.coroutines.launch
 
@@ -66,10 +65,6 @@ class LeaderboardFragment : Fragment() {
 
         binding.btnBack.setOnClickListener {
             (activity as? MainActivity)?.selectNavigationTab(R.id.nav_home)
-        }
-
-        binding.btnLeaderboardNotifications.setOnClickListener {
-            startActivity(Intent(requireContext(), NotificationsActivity::class.java))
         }
     }
 

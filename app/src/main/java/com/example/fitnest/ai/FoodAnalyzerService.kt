@@ -322,24 +322,26 @@ class FoodAnalyzerService {
             } ?: return null
 
             val n = product.nutriments!!
-            // Scale roughly to a 150g meal serving for realistic plate estimation
-            val scale = 1.5
+            val parsedGrams = Regex("(\\d+(?:\\.\\d+)?)\\s*(?:g|ml)", RegexOption.IGNORE_CASE)
+                .find(product.servingSize.orEmpty())
+                ?.groupValues?.getOrNull(1)?.toDoubleOrNull()
+            val scale = if (parsedGrams != null && parsedGrams > 0.0) parsedGrams / 100.0 else 1.0
             val computedKcal100g = n.energyKcal100g?.takeIf { it > 0.0 }
                 ?: (((n.proteins100g ?: 0.0) * 4.0) + ((n.carbs100g ?: 0.0) * 4.0) + ((n.fat100g ?: 0.0) * 9.0))
             DetectedFoodItem(
                 name = product.productName!!.trim().take(30),
-                portion = product.servingSize?.takeIf { it.isNotBlank() } ?: "150g serving",
-                calories = (computedKcal100g * scale).roundToInt().coerceIn(20, 1500),
-                proteinG = ((n.proteins100g ?: 6.0) * scale).roundToInt().coerceIn(0, 120),
-                carbsG = ((n.carbs100g ?: 20.0) * scale).roundToInt().coerceIn(0, 200),
-                fatG = ((n.fat100g ?: 5.0) * scale).roundToInt().coerceIn(0, 100),
-                fiberG = ((n.fiber100g ?: 2.0) * scale).roundToInt().coerceIn(0, 50),
-                sugarG = ((n.sugars100g ?: 2.0) * scale).roundToInt().coerceIn(0, 120),
-                sodiumMg = (((n.sodium100g ?: 0.15) * 1000.0) * scale).roundToInt().coerceIn(0, 4000),
-                potassiumMg = (((n.potassium100g ?: 0.2) * 1000.0) * scale).roundToInt().coerceIn(0, 3000),
-                calciumMg = (((n.calcium100g ?: 0.04) * 1000.0) * scale).roundToInt().coerceIn(0, 1500),
-                ironMg = (((n.iron100g ?: 0.001) * 1000.0) * scale * 10.0).roundToInt() / 10.0,
-                vitaminCMg = (((n.vitaminC100g ?: 0.002) * 1000.0) * scale).roundToInt().coerceIn(0, 500)
+                portion = product.servingSize?.takeIf { it.isNotBlank() } ?: "100g serving",
+                calories = (computedKcal100g * scale).roundToInt().coerceIn(0, 1500),
+                proteinG = ((n.proteins100g ?: 0.0) * scale).roundToInt().coerceIn(0, 120),
+                carbsG = ((n.carbs100g ?: 0.0) * scale).roundToInt().coerceIn(0, 200),
+                fatG = ((n.fat100g ?: 0.0) * scale).roundToInt().coerceIn(0, 100),
+                fiberG = ((n.fiber100g ?: 0.0) * scale).roundToInt().coerceIn(0, 50),
+                sugarG = ((n.sugars100g ?: 0.0) * scale).roundToInt().coerceIn(0, 120),
+                sodiumMg = (((n.sodium100g ?: 0.0) * 1000.0) * scale).roundToInt().coerceIn(0, 4000),
+                potassiumMg = (((n.potassium100g ?: 0.0) * 1000.0) * scale).roundToInt().coerceIn(0, 3000),
+                calciumMg = (((n.calcium100g ?: 0.0) * 1000.0) * scale).roundToInt().coerceIn(0, 1500),
+                ironMg = (((n.iron100g ?: 0.0) * 1000.0) * scale * 10.0).roundToInt() / 10.0,
+                vitaminCMg = (((n.vitaminC100g ?: 0.0) * 1000.0) * scale).roundToInt().coerceIn(0, 500)
             )
         } catch (_: Exception) {
             null

@@ -15,7 +15,7 @@ class CircularProgressRingView @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
 
-    private var progress: Float = 75f
+    private var progress: Float = 0f
     private val strokeWidthDp = 8f
 
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

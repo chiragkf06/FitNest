@@ -82,13 +82,18 @@ class HomeFragment : Fragment() {
             startActivity(Intent(requireContext(), ProgressActivity::class.java))
         }
 
-        val goToDiet = View.OnClickListener {
-            (activity as? MainActivity)?.selectNavigationTab(R.id.nav_diet)
+        binding.btnQuickBreakfast.setOnClickListener {
+            (activity as? MainActivity)?.openDietForMealType("Breakfast")
         }
-        binding.btnQuickBreakfast.setOnClickListener(goToDiet)
-        binding.btnQuickLunch.setOnClickListener(goToDiet)
-        binding.btnQuickSnack.setOnClickListener(goToDiet)
-        binding.btnQuickDinner.setOnClickListener(goToDiet)
+        binding.btnQuickLunch.setOnClickListener {
+            (activity as? MainActivity)?.openDietForMealType("Lunch")
+        }
+        binding.btnQuickSnack.setOnClickListener {
+            (activity as? MainActivity)?.openDietForMealType("Snack")
+        }
+        binding.btnQuickDinner.setOnClickListener {
+            (activity as? MainActivity)?.openDietForMealType("Dinner")
+        }
 
         observeDashboardRealtime()
     }
@@ -110,13 +115,24 @@ class HomeFragment : Fragment() {
                 }
             }
         }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                repo.unreadNotificationsFlow.collect { hasUnread ->
+                    if (_binding != null && isAdded) {
+                        binding.viewNotifDot.visibility = if (hasUnread) View.VISIBLE else View.GONE
+                    }
+                }
+            }
+        }
     }
 
     private fun refreshDashboardData() {
         viewLifecycleOwner.lifecycleScope.launch {
             val profile = repo.getUserProfile()
             val todayMeals = repo.getMealsForDate(FitNestRepository.todayDateKey())
+            val hasUnread = repo.hasUnreadNotifications()
             if (_binding == null || !isAdded) return@launch
+            binding.viewNotifDot.visibility = if (hasUnread) View.VISIBLE else View.GONE
             renderDashboard(profile, todayMeals)
         }
     }

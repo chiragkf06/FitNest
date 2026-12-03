@@ -44,6 +44,7 @@ class NotificationsActivity : AppCompatActivity() {
             if (isFinishing || isDestroyed) return@launch
             binding.tvEmptyNotifications.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
             adapter.updateList(list)
+            repo.markAllNotificationsRead()
         }
     }
 

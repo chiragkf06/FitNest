@@ -18,7 +18,6 @@ import com.example.fitnest.databinding.FragmentDietBinding
 import com.example.fitnest.model.DailyMeal
 import com.example.fitnest.model.UserProfile
 import com.example.fitnest.ui.activities.MealScannerActivity
-import com.example.fitnest.ui.activities.NotificationsActivity
 import com.example.fitnest.ui.adapters.DailyMealAdapter
 import kotlinx.coroutines.launch
 
@@ -87,10 +86,6 @@ class DietFragment : Fragment() {
             (activity as? MainActivity)?.selectNavigationTab(R.id.nav_home)
         }
 
-        binding.btnDietNotifications.setOnClickListener {
-            startActivity(Intent(requireContext(), NotificationsActivity::class.java))
-        }
-
         binding.btnLogMeal.setOnClickListener {
             if (dayOffset != 0) return@setOnClickListener
             val intent = Intent(requireContext(), MealScannerActivity::class.java).apply {
@@ -117,6 +112,17 @@ class DietFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         loadMealsForCurrentDay()
+        val main = activity as? MainActivity
+        val requestedMealType = main?.pendingMealType
+        if (!requestedMealType.isNullOrBlank()) {
+            main.pendingMealType = null
+            dayOffset = 0
+            val intent = Intent(requireContext(), MealScannerActivity::class.java).apply {
+                putExtra(MealScannerActivity.EXTRA_DATE_KEY, FitNestRepository.todayDateKey())
+                putExtra(MealScannerActivity.EXTRA_MEAL_TYPE, requestedMealType)
+            }
+            scannerLauncher.launch(intent)
+        }
     }
 
     private fun loadMealsForCurrentDay() {

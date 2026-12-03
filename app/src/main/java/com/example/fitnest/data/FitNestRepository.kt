@@ -2,6 +2,7 @@ package com.example.fitnest.data
 
 import android.content.Context
 import android.os.Bundle
+import com.example.fitnest.BuildConfig
 import com.example.fitnest.R
 import com.example.fitnest.model.DailyMeal
 import com.example.fitnest.model.ExerciseDetail
@@ -17,6 +18,7 @@ import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.UserProfileChangeRequest
+import com.google.firebase.firestore.FieldPath
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
@@ -52,6 +54,7 @@ class FitNestRepository private constructor(context: Context) {
     }
 
     fun seedDummyAccountsIfNeeded() {
+        if (!BuildConfig.DEBUG && !isFirebaseTemplatePlaceholder()) return
         val demoRegDate = dateKeyForOffset(-6)
         DummyAccountSeed.accounts.forEach { dummy ->
             if (session.getLocalAccount(dummy.email) == null) {
@@ -93,8 +96,12 @@ class FitNestRepository private constructor(context: Context) {
     private val _todayMealsFlow = MutableStateFlow<List<DailyMeal>>(emptyList())
     val todayMealsFlow: StateFlow<List<DailyMeal>> = _todayMealsFlow.asStateFlow()
 
+    private val _unreadNotificationsFlow = MutableStateFlow(false)
+    val unreadNotificationsFlow: StateFlow<Boolean> = _unreadNotificationsFlow.asStateFlow()
+
     private var profileListener: ListenerRegistration? = null
     private var todayMealsListener: ListenerRegistration? = null
+    private var notificationsListener: ListenerRegistration? = null
     private var listeningUid: String? = null
     private var listeningDateKey: String? = null
 
@@ -369,6 +376,7 @@ class FitNestRepository private constructor(context: Context) {
         session.clearSession()
         _profileFlow.value = null
         _todayMealsFlow.value = emptyList()
+        _unreadNotificationsFlow.value = false
     }
 
     fun startRealtimeSync() {
@@ -447,6 +455,14 @@ class FitNestRepository private constructor(context: Context) {
                 session.saveCachedMeals(todayKey, liveMeals)
                 _todayMealsFlow.value = liveMeals
             }
+
+        notificationsListener = db.collection("users").document(uid)
+            .collection("notifications")
+            .addSnapshotListener { snapshot, error ->
+                if (error != null || snapshot == null) return@addSnapshotListener
+                val hasUnread = snapshot.documents.any { !(it.getBoolean("isRead") ?: false) }
+                _unreadNotificationsFlow.value = hasUnread
+            }
     }
 
     fun stopRealtimeSync() {
@@ -454,6 +470,8 @@ class FitNestRepository private constructor(context: Context) {
         profileListener = null
         todayMealsListener?.remove()
         todayMealsListener = null
+        notificationsListener?.remove()
+        notificationsListener = null
         listeningUid = null
         listeningDateKey = null
     }
@@ -494,19 +512,35 @@ class FitNestRepository private constructor(context: Context) {
 
     private fun normalizeDailyWorkouts(profile: UserProfile): UserProfile {
         val today = todayDateKey()
+        val weekStart = currentWeekStartKey()
         val resolvedRegDate = profile.registrationDate.ifBlank {
             resolveFallbackRegistrationDate(profile)
         }
-        val workoutsNormalized = if (profile.completedWorkoutsDate.isNotEmpty() && profile.completedWorkoutsDate != today) {
-            profile.copy(completedWorkoutsToday = emptyList(), completedWorkoutsDate = today)
-        } else {
-            profile
+        var result = profile
+        if (result.completedWorkoutsDate.isNotEmpty() && result.completedWorkoutsDate != today) {
+            result = result.copy(completedWorkoutsToday = emptyList(), completedWorkoutsDate = today)
         }
-        return if (workoutsNormalized.registrationDate != resolvedRegDate) {
-            workoutsNormalized.copy(registrationDate = resolvedRegDate)
-        } else {
-            workoutsNormalized
+        if (result.hydrationDate.isNotEmpty() && result.hydrationDate != today) {
+            result = result.copy(hydrationMl = 0, hydrationDate = today)
+        } else if (result.hydrationDate.isBlank()) {
+            result = result.copy(hydrationDate = today)
         }
+        if (result.weekStartDate.isNotEmpty() && result.weekStartDate != weekStart) {
+            result = result.copy(weeklySteps = 0, weeklyWorkouts = 0, weekStartDate = weekStart)
+        } else if (result.weekStartDate.isBlank()) {
+            result = result.copy(weekStartDate = weekStart)
+        }
+        if (result.registrationDate != resolvedRegDate) {
+            result = result.copy(registrationDate = resolvedRegDate)
+        }
+        return result
+    }
+
+    private fun currentWeekStartKey(): String {
+        val cal = Calendar.getInstance()
+        cal.firstDayOfWeek = Calendar.MONDAY
+        cal.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+        return SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cal.time)
     }
 
     private fun resolveFallbackRegistrationDate(profile: UserProfile): String {
@@ -537,7 +571,10 @@ class FitNestRepository private constructor(context: Context) {
                         name = fallbackName.ifBlank { "Athlete" },
                         email = email,
                         onboardingCompleted = false,
-                        completedWorkoutsDate = todayDateKey()
+                        completedWorkoutsDate = todayDateKey(),
+                        hydrationDate = todayDateKey(),
+                        weekStartDate = currentWeekStartKey(),
+                        registrationDate = todayDateKey()
                     )
                     saveUserProfile(newProfile)
                     return newProfile
@@ -587,6 +624,8 @@ class FitNestRepository private constructor(context: Context) {
                 "weeklySteps" to updated.weeklySteps,
                 "weeklyWorkouts" to updated.weeklyWorkouts,
                 "hydrationMl" to updated.hydrationMl,
+                "hydrationDate" to updated.hydrationDate,
+                "weekStartDate" to updated.weekStartDate,
                 "streakDays" to updated.streakDays,
                 "lastActiveDate" to updated.lastActiveDate,
                 "mealsScanned" to updated.mealsScanned,
@@ -769,6 +808,23 @@ class FitNestRepository private constructor(context: Context) {
         return result
     }
 
+    suspend fun getMonthlyCaloriesHistory(): List<Pair<String, Int>> {
+        val result = mutableListOf<Pair<String, Int>>()
+        for (weekIdx in 0 until 4) {
+            val startOffset = -27 + (weekIdx * 7)
+            val endOffset = startOffset + 6
+            val dailyTotals = mutableListOf<Int>()
+            for (offset in startOffset..endOffset) {
+                val meals = getMealsForDate(dateKeyForOffset(offset))
+                val kcal = meals.filter { it.isCompleted }.sumOf { it.caloriesKcal }
+                if (kcal > 0) dailyTotals.add(kcal)
+            }
+            val avg = if (dailyTotals.isNotEmpty()) dailyTotals.average().toInt() else 0
+            result.add("Wk ${weekIdx + 1}" to avg)
+        }
+        return result
+    }
+
     // ==================== MEALS & AI FOOD SCANNING ====================
 
     suspend fun getMealsForDate(dateKey: String): MutableList<DailyMeal> {
@@ -849,8 +905,7 @@ class FitNestRepository private constructor(context: Context) {
         analysis: FoodAnalysisResult,
         dateKey: String = todayDateKey()
     ): DailyMeal? {
-        val today = todayDateKey()
-        if (dateKey != today || !analysis.isFoodFound || analysis.items.isEmpty()) {
+        if (!analysis.isFoodFound || analysis.items.isEmpty()) {
             return null
         }
         val meal = DailyMeal(
@@ -871,17 +926,19 @@ class FitNestRepository private constructor(context: Context) {
             calciumMg = analysis.calciumMg,
             ironMg = analysis.ironMg,
             vitaminCMg = analysis.vitaminCMg,
-            dateKey = today,
+            dateKey = dateKey,
             aiConfidence = analysis.confidencePercent,
             aiAdvice = analysis.aiAdvice,
             items = analysis.items.map { it.name }
         )
 
-        val currentMeals = getMealsForDate(today).toMutableList()
+        val currentMeals = getMealsForDate(dateKey).toMutableList()
         currentMeals.add(meal)
-        session.saveCachedMeals(today, currentMeals)
-        _todayMealsFlow.value = currentMeals
-        saveMealToFirestore(today, meal)
+        session.saveCachedMeals(dateKey, currentMeals)
+        if (dateKey == todayDateKey()) {
+            _todayMealsFlow.value = currentMeals
+        }
+        saveMealToFirestore(dateKey, meal)
 
         val profile = applyDailyStreak(getUserProfile())
         val newMealsScanned = profile.mealsScanned + 1
@@ -1297,7 +1354,8 @@ class FitNestRepository private constructor(context: Context) {
                     "relatedUid" to current.uid,
                     "relatedName" to current.name,
                     "requestId" to requestId,
-                    "requestStatus" to "pending"
+                    "requestStatus" to "pending",
+                    "isRead" to false
                 )
                 db.collection("users").document(targetUid)
                     .collection("notifications").document(notifId)
@@ -1398,8 +1456,9 @@ class FitNestRepository private constructor(context: Context) {
 
             // Notify sender that request was accepted
             val now = System.currentTimeMillis()
+            val acceptNotifId = "notif_acc_${current.uid}_$senderUid"
             val acceptNotif = NotificationModel(
-                id = "notif_${UUID.randomUUID().toString().take(8)}",
+                id = acceptNotifId,
                 title = "Friend Request Accepted",
                 description = "${current.name} accepted your friend request!",
                 time = "Just now",
@@ -1412,6 +1471,26 @@ class FitNestRepository private constructor(context: Context) {
             val senderNotifs = session.getNotificationsForUid(senderUid).toMutableList()
             senderNotifs.add(0, acceptNotif)
             session.saveNotificationsForUid(senderUid, senderNotifs.take(25))
+
+            val dbAccept = firestore
+            if (dbAccept != null && !isFirebaseTemplatePlaceholder() && senderUid.isNotBlank()) {
+                try {
+                    val acceptMap = hashMapOf(
+                        "title" to acceptNotif.title,
+                        "description" to acceptNotif.description,
+                        "type" to "leaderboard",
+                        "timestamp" to now,
+                        "relatedUid" to current.uid,
+                        "relatedName" to current.name,
+                        "isRead" to false
+                    )
+                    dbAccept.collection("users").document(senderUid)
+                        .collection("notifications").document(acceptNotifId)
+                        .set(acceptMap)
+                        .await()
+                } catch (_: Exception) {
+                }
+            }
         }
 
         val db = firestore
@@ -1448,11 +1527,31 @@ class FitNestRepository private constructor(context: Context) {
         val updated = current.copy(friendUids = updatedFriends)
         saveUserProfile(updated)
 
+        val cleanedRequests = session.getFriendRequests().filterNot {
+            (it.fromUid == current.uid && it.toUid == friendUid) ||
+                (it.fromUid == friendUid && it.toUid == current.uid)
+        }
+        session.saveFriendRequests(cleanedRequests)
+
         val other = session.getSavedProfileForUid(friendUid)
         if (other != null && current.uid in other.friendUids) {
             session.saveProfileForUidOnly(
                 other.copy(friendUids = other.friendUids.filterNot { it == current.uid })
             )
+        }
+
+        val db = firestore
+        if (db != null && !isFirebaseTemplatePlaceholder() && friendUid.isNotBlank()) {
+            try {
+                val idsToDelete = listOf(
+                    "freq_${current.uid}_$friendUid",
+                    "freq_${friendUid}_${current.uid}"
+                )
+                idsToDelete.forEach { reqId ->
+                    db.collection("friend_requests").document(reqId).delete().await()
+                }
+            } catch (_: Exception) {
+            }
         }
         return updated
     }
@@ -1460,15 +1559,13 @@ class FitNestRepository private constructor(context: Context) {
     suspend fun getLeaderboard(friendsOnly: Boolean): List<LeaderboardUser> {
         seedDummyAccountsIfNeeded()
         val current = getUserProfile()
-        val acceptedIncomingFriendUids = session.getFriendRequests()
+        val localRequests = session.getFriendRequests()
+        val acceptedLocalUids = localRequests
             .filter { it.fromUid == current.uid && it.status == "accepted" }
             .map { it.toUid }
-        val friendSet = (current.friendUids + acceptedIncomingFriendUids).toSet()
-        if (acceptedIncomingFriendUids.any { it !in current.friendUids }) {
-            saveUserProfile(current.copy(friendUids = friendSet.toList()))
-        }
+        val friendSet = (current.friendUids + acceptedLocalUids).toMutableSet()
 
-        val pendingToUids = session.getFriendRequests()
+        val pendingToUids = localRequests
             .filter { it.fromUid == current.uid && it.status == "pending" }
             .map { it.toUid }
             .toMutableSet()
@@ -1478,22 +1575,48 @@ class FitNestRepository private constructor(context: Context) {
         val db = firestore
         if (db != null && !isFirebaseTemplatePlaceholder()) {
             try {
-                val pendingSnap = db.collection("friend_requests")
+                val outgoingSnap = db.collection("friend_requests")
                     .whereEqualTo("fromUid", current.uid)
-                    .whereEqualTo("status", "pending")
                     .get()
                     .await()
-                pendingSnap.documents.mapNotNull { it.getString("toUid") }.forEach {
-                    pendingToUids.add(it)
+                outgoingSnap.documents.forEach { doc ->
+                    val toUid = doc.getString("toUid").orEmpty()
+                    val status = doc.getString("status").orEmpty()
+                    if (toUid.isNotBlank()) {
+                        when (status) {
+                            "pending" -> pendingToUids.add(toUid)
+                            "accepted" -> friendSet.add(toUid)
+                        }
+                    }
                 }
 
-                val snapshot = db.collection("users")
-                    .orderBy("xp", Query.Direction.DESCENDING)
-                    .limit(20)
-                    .get()
-                    .await()
+                if (friendSet.size > current.friendUids.size || friendSet != current.friendUids.toSet()) {
+                    saveUserProfile(current.copy(friendUids = friendSet.toList()))
+                }
 
-                snapshot.documents.forEach { doc ->
+                val docs = if (friendsOnly) {
+                    val targetUids = (friendSet + current.uid).filter { it.isNotBlank() }.distinct()
+                    if (targetUids.isEmpty()) {
+                        emptyList()
+                    } else {
+                        targetUids.chunked(10).flatMap { chunk ->
+                            db.collection("users")
+                                .whereIn(FieldPath.documentId(), chunk)
+                                .get()
+                                .await()
+                                .documents
+                        }
+                    }
+                } else {
+                    db.collection("users")
+                        .orderBy("xp", Query.Direction.DESCENDING)
+                        .limit(20)
+                        .get()
+                        .await()
+                        .documents
+                }
+
+                docs.forEach { doc ->
                     val uid = doc.id
                     val name = doc.getString("name") ?: "Athlete"
                     val xpVal = (doc.getLong("xp") ?: 0L).toInt()
@@ -1517,6 +1640,8 @@ class FitNestRepository private constructor(context: Context) {
                 }
             } catch (_: Exception) {
             }
+        } else if (acceptedLocalUids.any { it !in current.friendUids }) {
+            saveUserProfile(current.copy(friendUids = friendSet.toList()))
         }
 
         val combined = mutableListOf<LeaderboardUser>()
@@ -1583,26 +1708,26 @@ class FitNestRepository private constructor(context: Context) {
                     .get()
                     .await()
 
-                if (!snapshot.isEmpty) {
-                    val list = snapshot.documents.map { doc ->
-                        val type = doc.getString("type") ?: "general"
-                        NotificationModel(
-                            id = doc.id,
-                            title = doc.getString("title") ?: "FitNest",
-                            description = doc.getString("description") ?: "",
-                            time = formatRelativeTime(doc.getLong("timestamp") ?: System.currentTimeMillis()),
-                            iconRes = iconForNotificationType(type),
-                            type = type,
-                            timestamp = doc.getLong("timestamp") ?: System.currentTimeMillis(),
-                            relatedUid = doc.getString("relatedUid").orEmpty(),
-                            relatedName = doc.getString("relatedName").orEmpty(),
-                            requestId = doc.getString("requestId").orEmpty(),
-                            requestStatus = doc.getString("requestStatus").orEmpty()
-                        )
-                    }
-                    session.saveNotificationsForUid(uid, list)
-                    return list
+                val list = snapshot.documents.map { doc ->
+                    val type = doc.getString("type") ?: "general"
+                    NotificationModel(
+                        id = doc.id,
+                        title = doc.getString("title") ?: "FitNest",
+                        description = doc.getString("description") ?: "",
+                        time = formatRelativeTime(doc.getLong("timestamp") ?: System.currentTimeMillis()),
+                        iconRes = iconForNotificationType(type),
+                        type = type,
+                        timestamp = doc.getLong("timestamp") ?: System.currentTimeMillis(),
+                        relatedUid = doc.getString("relatedUid").orEmpty(),
+                        relatedName = doc.getString("relatedName").orEmpty(),
+                        requestId = doc.getString("requestId").orEmpty(),
+                        requestStatus = doc.getString("requestStatus").orEmpty(),
+                        isRead = doc.getBoolean("isRead") ?: false
+                    )
                 }
+                session.saveNotificationsForUid(uid, list)
+                _unreadNotificationsFlow.value = list.any { !it.isRead }
+                return list
             } catch (_: Exception) {
             }
         }
@@ -1632,6 +1757,7 @@ class FitNestRepository private constructor(context: Context) {
         current.add(0, notif)
         val trimmed = if (current.size > 25) current.take(25) else current
         session.saveNotificationsForUid(uid, trimmed)
+        _unreadNotificationsFlow.value = true
 
         val db = firestore ?: return
         if (isFirebaseTemplatePlaceholder() || uid.isBlank()) return
@@ -1640,12 +1766,41 @@ class FitNestRepository private constructor(context: Context) {
                 "title" to title,
                 "description" to description,
                 "type" to type,
-                "timestamp" to now
+                "timestamp" to now,
+                "isRead" to false
             )
             db.collection("users").document(uid)
                 .collection("notifications").document(notif.id)
                 .set(map)
                 .await()
+        } catch (_: Exception) {
+        }
+    }
+
+    suspend fun hasUnreadNotifications(): Boolean {
+        return getNotifications().any { !it.isRead }
+    }
+
+    suspend fun markAllNotificationsRead() {
+        val uid = currentUid()
+        val current = getNotifications()
+        val unread = current.filter { !it.isRead }
+        if (unread.isEmpty()) return
+
+        val updated = current.map { if (it.isRead) it else it.copy(isRead = true) }
+        session.saveNotificationsForUid(uid, updated)
+        _unreadNotificationsFlow.value = false
+
+        val db = firestore ?: return
+        if (isFirebaseTemplatePlaceholder() || uid.isBlank()) return
+        try {
+            val batch = db.batch()
+            unread.forEach { notif ->
+                val ref = db.collection("users").document(uid)
+                    .collection("notifications").document(notif.id)
+                batch.set(ref, mapOf("isRead" to true), SetOptions.merge())
+            }
+            batch.commit().await()
         } catch (_: Exception) {
         }
     }
@@ -1665,7 +1820,9 @@ class FitNestRepository private constructor(context: Context) {
             diff < 60_000L -> "Just now"
             diff < 3_600_000L -> "${(diff / 60_000L)}m ago"
             diff < 86_400_000L -> "${(diff / 3_600_000L)}h ago"
-            else -> "Yesterday"
+            diff < 172_800_000L -> "Yesterday"
+            diff < 604_800_000L -> "${(diff / 86_400_000L)}d ago"
+            else -> SimpleDateFormat("MMM dd", Locale.getDefault()).format(Date(ts))
         }
     }
 
@@ -1715,6 +1872,8 @@ class FitNestRepository private constructor(context: Context) {
             weeklySteps = (data["weeklySteps"] as? Number)?.toInt() ?: 0,
             weeklyWorkouts = (data["weeklyWorkouts"] as? Number)?.toInt() ?: 0,
             hydrationMl = (data["hydrationMl"] as? Number)?.toInt() ?: 0,
+            hydrationDate = (data["hydrationDate"] as? String).orEmpty(),
+            weekStartDate = (data["weekStartDate"] as? String).orEmpty(),
             streakDays = (data["streakDays"] as? Number)?.toInt() ?: 0,
             lastActiveDate = (data["lastActiveDate"] as? String).orEmpty(),
             mealsScanned = (data["mealsScanned"] as? Number)?.toInt() ?: 0,
@@ -1722,7 +1881,7 @@ class FitNestRepository private constructor(context: Context) {
             unlockedAchievements = achievements,
             isPremium = (data["isPremium"] as? Boolean) ?: false,
             completedWorkoutsToday = completedToday,
-            completedWorkoutsDate = todayDateKey(),
+            completedWorkoutsDate = completedDate,
             weightHistory = history,
             registrationDate = (data["registrationDate"] as? String).orEmpty(),
             friendUids = (data["friendUids"] as? List<*>)?.filterIsInstance<String>() ?: emptyList(),

@@ -302,6 +302,101 @@ object WorkoutCatalog {
                 "Use the 30-second rest periods for controlled nasal breathing."
             ),
             imageRes = R.drawable.ex_jumping_jacks
+        ),
+        "Morning Energy Routine" to ExerciseDetail(
+            id = "plan_morning_energy",
+            categoryName = "Morning Energy Routine",
+            title = "Morning Energy Routine",
+            muscleTag = "FULL BODY • MOBILITY",
+            typeTag = "WARMUP",
+            sets = "2",
+            reps = "12-15",
+            restSeconds = 30,
+            caloriesBurned = 140,
+            xpReward = 35,
+            instructions = listOf(
+                "Start with light jumping jacks to elevate your heart rate.",
+                "Move through controlled bodyweight squats with full range of motion.",
+                "Keep your core engaged during incline or standard push-ups.",
+                "Finish with a steady forearm plank to wake up your core."
+            ),
+            imageRes = R.drawable.ex_jumping_jacks
+        ),
+        "High Intensity Fat Burn" to ExerciseDetail(
+            id = "plan_hiit_fat_burn",
+            categoryName = "High Intensity Fat Burn",
+            title = "High Intensity Fat Burn",
+            muscleTag = "CARDIO • HIIT",
+            typeTag = "FAT BURN",
+            sets = "3",
+            reps = "30-45s",
+            restSeconds = 25,
+            caloriesBurned = 290,
+            xpReward = 50,
+            instructions = listOf(
+                "Work at high effort during each 30–45 second interval.",
+                "Keep landings soft during burpees and jump squats.",
+                "Drive knees fast in mountain climbers while keeping hips level.",
+                "Use rest intervals for deep nasal breathing."
+            ),
+            imageRes = R.drawable.ex_burpees
+        ),
+        "Core & Stability Strength" to ExerciseDetail(
+            id = "plan_core_stability",
+            categoryName = "Core & Stability Strength",
+            title = "Core & Stability Strength",
+            muscleTag = "CORE • ABS",
+            typeTag = "STABILITY",
+            sets = "3",
+            reps = "30-45s",
+            restSeconds = 30,
+            caloriesBurned = 175,
+            xpReward = 40,
+            instructions = listOf(
+                "Brace your abs and squeeze glutes in every plank variation.",
+                "Avoid pulling on your neck during bicycle crunches.",
+                "Control both the lifting and lowering phases of leg raises.",
+                "Keep your lower back pressed gently toward the floor."
+            ),
+            imageRes = R.drawable.ex_plank
+        ),
+        "Full Body Muscle Sculpt" to ExerciseDetail(
+            id = "plan_full_body_sculpt",
+            categoryName = "Full Body Muscle Sculpt",
+            title = "Full Body Muscle Sculpt",
+            muscleTag = "FULL BODY • STRENGTH",
+            typeTag = "HYPERTROPHY",
+            sets = "3",
+            reps = "10-12",
+            restSeconds = 60,
+            caloriesBurned = 260,
+            xpReward = 55,
+            instructions = listOf(
+                "Control the eccentric lowering phase for 2 seconds on each rep.",
+                "Keep your spine neutral during squats and lunges.",
+                "Full lockout and controlled tempo on push-ups and dips.",
+                "Rest 60 seconds between sets to maintain crisp form."
+            ),
+            imageRes = R.drawable.ex_air_squat
+        ),
+        "Flexibility & Active Recovery" to ExerciseDetail(
+            id = "plan_flexibility_recovery",
+            categoryName = "Flexibility & Active Recovery",
+            title = "Flexibility & Active Recovery",
+            muscleTag = "MOBILITY • RECOVERY",
+            typeTag = "RECOVERY",
+            sets = "2",
+            reps = "30-45s",
+            restSeconds = 20,
+            caloriesBurned = 95,
+            xpReward = 30,
+            instructions = listOf(
+                "Move slowly and breathe deeply into every stretch.",
+                "Never force a joint past comfortable range of motion.",
+                "Hold isometric positions smoothly without holding your breath.",
+                "Focus on hip flexors, hamstrings, shoulders, and thoracic spine."
+            ),
+            imageRes = R.drawable.ex_plank
         )
     )
 
@@ -1659,6 +1754,31 @@ object WorkoutCatalog {
                     "Keep knees aligned with your toes."
                 )
             )
+        ),
+        "Morning Energy Routine" to listOf(
+            ex("me_jacks", "Morning Energy Routine", "Jumping Jacks", "FULL BODY • CARDIO", "WARMUP", "2", "30s", "2 × 30s", 20, 40, R.drawable.ex_jumping_jacks, listOf("Start with feet together and arms at your sides.", "Jump feet wide while raising arms overhead.", "Land softly on the balls of your feet.", "Keep a steady, rhythmic pace.")),
+            ex("me_squats", "Morning Energy Routine", "Bodyweight Squats", "QUADS • GLUTES", "MOBILITY", "2", "x 15", "2 × 15", 30, 50, R.drawable.ex_air_squat, listOf("Stand shoulder-width apart with chest proud.", "Lower hips back and down until thighs are parallel.", "Drive through your heels to stand.", "Keep knees tracking over toes.")),
+            ex("me_pushups", "Morning Energy Routine", "Push-Ups", "CHEST • CORE", "STRENGTH", "2", "x 10", "2 × 10", 30, 50, R.drawable.ex_pushup, listOf("Place hands slightly wider than shoulders.", "Lower chest toward the floor in a straight line.", "Press back up with core braced.", "Drop to knees if needed for clean form."))
+        ),
+        "High Intensity Fat Burn" to listOf(
+            ex("fb_burpees", "High Intensity Fat Burn", "Burpees", "FULL BODY • HIIT", "HIIT", "3", "x 12", "3 × 12", 30, 100, R.drawable.ex_burpees, listOf("Squat down and place hands on the floor.", "Kick feet back into a plank position.", "Jump feet forward and explode upward.", "Land softly into the next rep.")),
+            ex("fb_climbers", "High Intensity Fat Burn", "Mountain Climbers", "CORE • CARDIO", "HIIT", "3", "40s", "3 × 40s", 25, 95, R.drawable.ex_mountain_climber, listOf("Start in a strong high plank.", "Drive knees alternately toward your chest.", "Keep hips low and shoulders stacked over wrists.", "Breathe steadily throughout.")),
+            ex("fb_jump_squats", "High Intensity Fat Burn", "Jump Squats", "QUADS • GLUTES", "HIIT", "3", "x 15", "3 × 15", 30, 95, R.drawable.ex_jump_squat, listOf("Lower into an athletic squat.", "Explode upward off the floor.", "Absorb the landing gently into the next squat.", "Keep chest lifted."))
+        ),
+        "Core & Stability Strength" to listOf(
+            ex("cs_plank", "Core & Stability Strength", "Forearm Plank", "CORE • TRANSVERSE ABS", "ISOMETRIC", "3", "45s", "3 × 45s", 30, 55, R.drawable.ex_plank, listOf("Rest on forearms with elbows under shoulders.", "Form a straight line from head to heels.", "Squeeze glutes and brace your abs.", "Breathe steadily without sagging hips.")),
+            ex("cs_bicycle", "Core & Stability Strength", "Bicycle Crunches", "OBLIQUES • ABS", "CORE", "3", "x 20", "3 × 20", 30, 60, R.drawable.ex_bicycle_crunch, listOf("Lie on your back with fingertips lightly behind ears.", "Bring opposite elbow toward opposite knee.", "Extend the other leg cleanly.", "Rotate through your torso smoothly.")),
+            ex("cs_leg_raises", "Core & Stability Strength", "Hanging Leg Raises", "LOWER ABS", "CORE", "3", "x 12", "3 × 12", 30, 60, R.drawable.ex_hanging_leg_raise, listOf("Hang or lie flat with core braced.", "Raise straight legs smoothly without swinging.", "Lower slowly with control.", "Keep your lower back engaged."))
+        ),
+        "Full Body Muscle Sculpt" to listOf(
+            ex("ms_pushups", "Full Body Muscle Sculpt", "Push-Ups", "CHEST • TRICEPS", "STRENGTH", "3", "x 12", "3 × 12", 45, 70, R.drawable.ex_pushup, listOf("Keep body rigid from head to heels.", "Lower chest to an inch above the floor.", "Press up powerfully.", "Keep elbows at a 45-degree angle.")),
+            ex("ms_lunges", "Full Body Muscle Sculpt", "Walking Lunges", "QUADS • GLUTES", "STRENGTH", "3", "x 12 each", "3 × 12", 45, 90, R.drawable.ex_lunges, listOf("Step forward into a controlled lunge.", "Lower back knee toward the floor.", "Push through front heel to stand.", "Keep torso upright.")),
+            ex("ms_squats", "Full Body Muscle Sculpt", "Tempo Squats", "LEGS • GLUTES", "STRENGTH", "3", "x 15", "3 × 15", 45, 100, R.drawable.ex_air_squat, listOf("Lower for a 2-second count.", "Pause briefly at the bottom.", "Drive up smoothly through mid-foot.", "Keep core tight throughout."))
+        ),
+        "Flexibility & Active Recovery" to listOf(
+            ex("fr_plank_flow", "Flexibility & Active Recovery", "Controlled Plank Hold", "CORE • POSTURE", "RECOVERY", "2", "30s", "2 × 30s", 20, 35, R.drawable.ex_plank, listOf("Hold a gentle high or forearm plank.", "Focus on lengthening your spine.", "Take slow, deep breaths.", "Avoid tension in the neck.")),
+            ex("fr_squat_stretch", "Flexibility & Active Recovery", "Full Body Stretching", "HIPS • MOBILITY", "MOBILITY", "2", "30s", "2 × 30s", 20, 30, R.drawable.ex_stretching, listOf("Sink gently into a comfortable stretch.", "Keep chest lifted and breathing steady.", "Never force a joint past comfortable range.", "Hold each position smoothly.")),
+            ex("fr_lunge_stretch", "Flexibility & Active Recovery", "Hip Flexor Lunge Hold", "HIP FLEXORS • QUADS", "MOBILITY", "2", "30s each", "2 × 30s", 20, 30, R.drawable.ex_lunges, listOf("Step into a long, gentle lunge.", "Tuck your pelvis slightly to feel the hip flexor stretch.", "Keep shoulders relaxed.", "Switch sides smoothly."))
         )
     )
 

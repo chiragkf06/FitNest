@@ -110,10 +110,16 @@ class ExerciseDetailActivity : AppCompatActivity() {
         }
 
         val steps = exercise.instructions
-        if (steps.isNotEmpty()) binding.tvStep1.text = steps[0]
-        if (steps.size > 1) binding.tvStep2.text = steps[1]
-        if (steps.size > 2) binding.tvStep3.text = steps[2]
-        if (steps.size > 3) binding.tvStep4.text = steps[3]
+        val stepViews = listOf(binding.tvStep1, binding.tvStep2, binding.tvStep3, binding.tvStep4)
+        stepViews.forEachIndexed { index, tv ->
+            val row = tv.parent as? View ?: tv
+            if (index < steps.size) {
+                row.visibility = View.VISIBLE
+                tv.text = steps[index]
+            } else {
+                row.visibility = View.GONE
+            }
+        }
 
         updateCompletedUi()
     }

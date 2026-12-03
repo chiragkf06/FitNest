@@ -103,8 +103,15 @@ class MainActivity : AppCompatActivity() {
             .commit()
     }
 
+    var pendingMealType: String? = null
+
     fun selectNavigationTab(menuItemId: Int) {
         binding.bottomNavigationView.selectedItemId = menuItemId
+    }
+
+    fun openDietForMealType(mealType: String) {
+        pendingMealType = mealType
+        selectNavigationTab(R.id.nav_diet)
     }
 
     companion object {

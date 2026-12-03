@@ -121,10 +121,6 @@ class MealScannerActivity : AppCompatActivity() {
 
         binding.btnBack.setOnClickListener { finish() }
 
-        binding.btnNotifications.setOnClickListener {
-            startActivity(Intent(this, NotificationsActivity::class.java))
-        }
-
         binding.btnFlash.setOnClickListener { toggleTorch() }
 
         binding.btnCapture.setOnClickListener {
@@ -433,12 +429,22 @@ class MealScannerActivity : AppCompatActivity() {
 
     private fun showSaveMealTypeDialog() {
         val mealTypes = arrayOf("Breakfast", "Lunch", "Snack", "Dinner")
+        val requestedType = intent.getStringExtra(EXTRA_MEAL_TYPE)
+        val requestedIdx = if (!requestedType.isNullOrBlank()) {
+            mealTypes.indexOfFirst { it.equals(requestedType, ignoreCase = true) }
+        } else {
+            -1
+        }
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        val defaultIdx = when (hour) {
-            in 5..10 -> 0
-            in 11..15 -> 1
-            in 16..18 -> 2
-            else -> 3
+        val defaultIdx = if (requestedIdx >= 0) {
+            requestedIdx
+        } else {
+            when (hour) {
+                in 5..10 -> 0
+                in 11..15 -> 1
+                in 16..18 -> 2
+                else -> 3
+            }
         }
 
         val spinner = Spinner(this).apply {
@@ -545,5 +551,6 @@ class MealScannerActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_DATE_KEY = "extra_date_key"
+        const val EXTRA_MEAL_TYPE = "extra_meal_type"
     }
 }
