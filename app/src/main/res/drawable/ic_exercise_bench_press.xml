@@ -1,49 +1,16 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="360dp"
-    android:height="200dp"
-    android:viewportWidth="360"
-    android:viewportHeight="200">
-    <!-- Gym Background Wall -->
-    <path
-        android:fillColor="#1E293B"
-        android:pathData="M0,0h360v200h-360z"/>
-    <!-- Floor Gradient -->
-    <path
-        android:fillColor="#0F172A"
-        android:pathData="M0,150h360v50h-360z"/>
-    <!-- Weight Bench -->
-    <path
-        android:fillColor="#334155"
-        android:pathData="M80,120h200v14h-200z M110,134h12v40h-12z M238,134h12v40h-12z M100,174h32v6h-32z M228,174h32v6h-32z"/>
-    <!-- Bench Rack uprights -->
-    <path
-        android:fillColor="#475569"
-        android:pathData="M95,80h10v80h-10z M255,80h10v80h-10z"/>
-    <!-- Barbell Bar -->
-    <path
-        android:fillColor="#94A3B8"
-        android:pathData="M50,75h260v8h-260z"/>
-    <!-- Weight Plates Left -->
-    <path
-        android:fillColor="#0E633C"
-        android:pathData="M60,45h12v68h-12z M74,52h8v54h-8z"/>
-    <!-- Weight Plates Right -->
-    <path
-        android:fillColor="#0E633C"
-        android:pathData="M288,45h12v68h-12z M278,52h8v54h-8z"/>
-    <!-- Lifter Torso & Arms -->
-    <path
-        android:fillColor="#E2E8F0"
-        android:pathData="M140,112h80v12h-80z"/>
-    <path
-        android:fillColor="#3B82F6"
-        android:pathData="M155,108h50v14h-50z"/>
-    <!-- Arms pushing bar -->
-    <path
-        android:fillColor="#CBD5E1"
-        android:pathData="M135,80h14v35h-14z M211,80h14v35h-14z"/>
-    <!-- Head -->
-    <path
-        android:fillColor="#F1F5F9"
-        android:pathData="M124,114a8,8 0 1,0 16,0a8,8 0 1,0 -16,0"/>
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path android:fillColor="#F8FAFC" android:pathData="M0,0h160v120h-160z"/>
+    <path android:fillColor="#E2E8F0" android:pathData="M16,96h128v4h-128z"/>
+    <path android:fillColor="#475569" android:pathData="M42,74h76v7h-76z M54,81h6v15h-6z M100,81h6v15h-6z"/>
+    <path android:fillColor="#94A3B8" android:pathData="M46,36h5v60h-5z M109,36h5v60h-5z"/>
+    <path android:fillColor="#F3C6A5" android:pathData="M38,67a6,6 0 1,0 12,0a6,6 0 1,0 -12,0"/>
+    <path android:fillColor="#16A34A" android:pathData="M52,65h34v9h-34z"/>
+    <path android:fillColor="#1E293B" android:pathData="M86,66h24v8h-24z M104,74h8v20h-8z"/>
+    <path android:fillColor="#F3C6A5" android:pathData="M62,38h6v27h-6z M80,38h6v27h-6z"/>
+    <path android:fillColor="#334155" android:pathData="M24,35h112v4h-112z"/>
+    <path android:fillColor="#0E633C" android:pathData="M28,22h7v30h-7z M37,26h5v22h-5z M125,22h7v30h-7z M118,26h5v22h-5z"/>
 </vector>
