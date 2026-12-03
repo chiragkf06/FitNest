@@ -71,18 +71,22 @@
         </RelativeLayout>
 
         <!-- Greeting & Points Row -->
-        <RelativeLayout
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="20dp">
+            android:layout_marginBottom="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_alignParentStart="true"
+                android:layout_marginEnd="12dp"
+                android:layout_weight="1"
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/tvGreeting"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Good Morning,"
@@ -94,28 +98,42 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Chirag! 👋"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Athlete"
                     android:textColor="@color/text_main"
                     android:textSize="22sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    tools:text="Chirag! 👋" />
+
+                <TextView
+                    android:id="@+id/tvPlanSummary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textColor="@color/primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    tools:text="Build Muscle • Veg • Gym • 4d/wk" />
             </LinearLayout>
 
             <!-- Points Badge -->
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"
                 android:background="@drawable/bg_badge_green"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="8dp">
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp">
 
                 <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_marginEnd="6dp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginEnd="8dp"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_fire" />
 
                 <LinearLayout
@@ -124,22 +142,143 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tvTotalPoints"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="+ 1250"
+                        android:maxLines="1"
+                        android:text="+ 0"
                         android:textColor="@color/primary"
-                        android:textSize="13sp"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        tools:text="+ 1250" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:text="Total Points"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Real-Time Quick Stats Row (Workouts | Hydration | Streak) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:orientation="horizontal"
+            android:weightSum="3">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardQuickWorkouts"
+                style="@style/RoundedCard"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingVertical="12dp">
+
+                    <TextView
+                        android:id="@+id/tvDashWorkouts"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0 / 0"
+                        android:textColor="@color/text_main"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Total Points"
+                        android:layout_marginTop="2dp"
+                        android:text="Workouts"
                         android:textColor="@color/text_secondary"
-                        android:textSize="10sp" />
+                        android:textSize="11sp" />
                 </LinearLayout>
-            </LinearLayout>
-        </RelativeLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardQuickHydration"
+                style="@style/RoundedCard"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="3dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingVertical="12dp">
+
+                    <TextView
+                        android:id="@+id/tvDashHydration"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0 ml"
+                        android:textColor="@color/primary_accent"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Water (+250ml)"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardQuickStreak"
+                style="@style/RoundedCard"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingVertical="12dp">
+
+                    <TextView
+                        android:id="@+id/tvDashStreak"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0 d"
+                        android:textColor="@color/gold"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Streak"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
 
         <!-- Calories Summary Card -->
         <com.google.android.material.card.MaterialCardView
@@ -157,15 +296,18 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <RelativeLayout
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
                     <!-- Left: Calorie info -->
                     <LinearLayout
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
+                        android:layout_marginEnd="16dp"
+                        android:layout_weight="1"
                         android:orientation="vertical">
 
                         <TextView
@@ -180,16 +322,18 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="1800 / 2400 kcal"
+                            android:text="0 / 2000 kcal"
                             android:textColor="@color/text_main"
                             android:textSize="18sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            tools:text="1800 / 2400 kcal" />
 
                         <TextView
+                            android:id="@+id/tvCalorieStatus"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="+ On track"
+                            android:text="Log your first meal"
                             android:textColor="@color/primary_accent"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -198,11 +342,9 @@
                     <!-- Right: Circular progress ring -->
                     <com.example.fitnest.ui.views.CircularProgressRingView
                         android:id="@+id/circularProgressRing"
-                        android:layout_width="88dp"
-                        android:layout_height="88dp"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true" />
-                </RelativeLayout>
+                        android:layout_width="92dp"
+                        android:layout_height="92dp" />
+                </LinearLayout>
 
                 <!-- Divider -->
                 <View
@@ -236,13 +378,27 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvProteinTotal"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="120 g"
+                            android:maxLines="1"
+                            android:text="0 / 0 g"
                             android:textColor="@color/protein_color"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            tools:text="120 / 150 g" />
+
+                        <ProgressBar
+                            android:id="@+id/progressProtein"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="72dp"
+                            android:layout_height="5dp"
+                            android:layout_marginTop="6dp"
+                            android:max="100"
+                            android:progress="0"
+                            android:progressBackgroundTint="@color/stroke_subtle"
+                            android:progressTint="@color/protein_color" />
                     </LinearLayout>
 
                     <!-- Carbs -->
@@ -262,13 +418,27 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvCarbsTotal"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="180 g"
+                            android:maxLines="1"
+                            android:text="0 / 0 g"
                             android:textColor="@color/carbs_color"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            tools:text="180 / 240 g" />
+
+                        <ProgressBar
+                            android:id="@+id/progressCarbs"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="72dp"
+                            android:layout_height="5dp"
+                            android:layout_marginTop="6dp"
+                            android:max="100"
+                            android:progress="0"
+                            android:progressBackgroundTint="@color/stroke_subtle"
+                            android:progressTint="@color/carbs_color" />
                     </LinearLayout>
 
                     <!-- Fat -->
@@ -288,13 +458,27 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvFatTotal"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="45 g"
+                            android:maxLines="1"
+                            android:text="0 / 0 g"
                             android:textColor="@color/fat_color"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            tools:text="45 / 65 g" />
+
+                        <ProgressBar
+                            android:id="@+id/progressFat"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="72dp"
+                            android:layout_height="5dp"
+                            android:layout_marginTop="6dp"
+                            android:max="100"
+                            android:progress="0"
+                            android:progressBackgroundTint="@color/stroke_subtle"
+                            android:progressTint="@color/fat_color" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -343,57 +527,75 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
+                android:orientation="vertical"
                 android:padding="16dp">
 
-                <!-- Workout Icon Thumbnail -->
-                <FrameLayout
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
-                    android:background="@drawable/bg_badge_green">
-
-                    <ImageView
-                        android:layout_width="30dp"
-                        android:layout_height="30dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_workout"
-                        app:tint="@color/primary" />
-                </FrameLayout>
-
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Chest Day"
-                        android:textColor="@color/text_main"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
+                    <!-- Workout Icon Thumbnail -->
+                    <FrameLayout
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:background="@drawable/bg_badge_green">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                        <ImageView
+                            android:id="@+id/ivTodayWorkoutIcon"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_workout"
+                            app:tint="@color/primary" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="6 Exercises • 45 min"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="13sp" />
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvTodayWorkoutTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:text="Today's Plan"
+                            android:textColor="@color/text_main"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            tools:text="Chest &amp; Triceps" />
+
+                        <TextView
+                            android:id="@+id/tvTodayWorkoutMeta"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:text="Loading workout..."
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp"
+                            tools:text="4 sets • 8-12 • ~320 kcal" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <!-- Start Workout CTA button -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnStartWorkout"
                     style="@style/PillButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="42dp"
-                    android:paddingHorizontal="16dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="14dp"
+                    android:gravity="center"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
                     android:text="Start Workout"
-                    android:textSize="13sp" />
+                    android:textSize="14sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -414,17 +616,19 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvMealsCompletedCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true"
-                android:text="3/4 Completed"
+                android:text="0/4 Completed"
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
         </RelativeLayout>
 
         <!-- Today's Meals Row -->
         <LinearLayout
+            android:id="@+id/layoutQuickMeals"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
@@ -433,9 +637,12 @@
 
             <!-- Breakfast -->
             <LinearLayout
+                android:id="@+id/btnQuickBreakfast"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical">
 
@@ -445,13 +652,15 @@
                     android:background="@drawable/bg_pill_white">
 
                     <ImageView
+                        android:id="@+id/ivMealBreakfast"
                         android:layout_width="26dp"
                         android:layout_height="26dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_check_circle" />
+                        android:src="@drawable/ic_radio_unchecked" />
                 </FrameLayout>
 
                 <TextView
+                    android:id="@+id/tvMealBreakfastLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
@@ -463,9 +672,12 @@
 
             <!-- Lunch -->
             <LinearLayout
+                android:id="@+id/btnQuickLunch"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical">
 
@@ -475,13 +687,15 @@
                     android:background="@drawable/bg_pill_white">
 
                     <ImageView
+                        android:id="@+id/ivMealLunch"
                         android:layout_width="26dp"
                         android:layout_height="26dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_check_circle" />
+                        android:src="@drawable/ic_radio_unchecked" />
                 </FrameLayout>
 
                 <TextView
+                    android:id="@+id/tvMealLunchLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
@@ -493,9 +707,12 @@
 
             <!-- Snack -->
             <LinearLayout
+                android:id="@+id/btnQuickSnack"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical">
 
@@ -505,13 +722,15 @@
                     android:background="@drawable/bg_pill_white">
 
                     <ImageView
+                        android:id="@+id/ivMealSnack"
                         android:layout_width="26dp"
                         android:layout_height="26dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_check_circle" />
+                        android:src="@drawable/ic_radio_unchecked" />
                 </FrameLayout>
 
                 <TextView
+                    android:id="@+id/tvMealSnackLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
@@ -523,9 +742,12 @@
 
             <!-- Dinner (Pending) -->
             <LinearLayout
+                android:id="@+id/btnQuickDinner"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical">
 
@@ -535,6 +757,7 @@
                     android:background="@drawable/bg_pill_white">
 
                     <ImageView
+                        android:id="@+id/ivMealDinner"
                         android:layout_width="26dp"
                         android:layout_height="26dp"
                         android:layout_gravity="center"
@@ -542,6 +765,7 @@
                 </FrameLayout>
 
                 <TextView
+                    android:id="@+id/tvMealDinnerLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"

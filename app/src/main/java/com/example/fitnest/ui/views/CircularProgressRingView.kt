@@ -16,7 +16,7 @@ class CircularProgressRingView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     private var progress: Float = 75f
-    private val strokeWidthDp = 10f
+    private val strokeWidthDp = 8f
 
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -67,7 +67,7 @@ class CircularProgressRingView @JvmOverloads constructor(
         canvas.drawArc(rectF, -90f, sweepAngle, false, progressPaint)
 
         // Draw center percentage text
-        textPaint.textSize = size * 0.22f
+        textPaint.textSize = size * 0.21f
         val text = "${progress.toInt()}%"
         val textY = (height / 2f) - ((textPaint.descent() + textPaint.ascent()) / 2f)
         canvas.drawText(text, width / 2f, textY, textPaint)

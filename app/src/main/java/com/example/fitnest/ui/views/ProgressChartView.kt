@@ -13,10 +13,10 @@ class ProgressChartView @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
 
-    private val dataPoints = floatArrayOf(1800f, 2150f, 1950f, 2400f, 2100f, 2250f, 2050f)
-    private val days = arrayOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-    private val maxVal = 2600f
-    private val minVal = 1600f
+    private var dataPoints = floatArrayOf(1800f, 2150f, 1950f, 2400f, 2100f, 2250f, 2050f)
+    private var days = arrayOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+    private var maxVal = 2600f
+    private var minVal = 1600f
 
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -37,7 +37,7 @@ class ProgressChartView @JvmOverloads constructor(
 
     private val dotInnerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.WHITE
+        color = ContextCompat.getColor(context, R.color.surface_card)
     }
 
     private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -56,8 +56,24 @@ class ProgressChartView @JvmOverloads constructor(
     private val path = Path()
     private val fillPath = Path()
 
+    fun setChartData(
+        points: FloatArray,
+        labels: Array<String>,
+        minValue: Float = 1500f,
+        maxValue: Float = 2700f
+    ) {
+        if (points.size < 2 || points.size != labels.size) return
+        dataPoints = points
+        days = labels
+        minVal = minValue
+        maxVal = if (maxValue > minValue) maxValue else minValue + 100f
+        invalidate()
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        if (dataPoints.size < 2) return
+
         val density = resources.displayMetrics.density
         linePaint.strokeWidth = 3f * density
         textPaint.textSize = 11f * density
@@ -73,6 +89,7 @@ class ProgressChartView @JvmOverloads constructor(
         if (chartWidth <= 0 || chartHeight <= 0) return
 
         val stepX = chartWidth / (dataPoints.size - 1)
+        val range = (maxVal - minVal).coerceAtLeast(1f)
 
         // Draw dotted guidelines
         val midY1 = topPadding + chartHeight * 0.33f
@@ -84,7 +101,7 @@ class ProgressChartView @JvmOverloads constructor(
         val points = mutableListOf<PointF>()
         for (i in dataPoints.indices) {
             val x = leftPadding + i * stepX
-            val ratio = (dataPoints[i] - minVal) / (maxVal - minVal)
+            val ratio = (dataPoints[i] - minVal) / range
             val y = topPadding + chartHeight * (1f - ratio.coerceIn(0f, 1f))
             points.add(PointF(x, y))
         }
@@ -129,12 +146,9 @@ class ProgressChartView @JvmOverloads constructor(
             // Draw points and labels
             for (i in points.indices) {
                 val pt = points[i]
-                // Outer circle
                 canvas.drawCircle(pt.x, pt.y, 5f * density, dotPaint)
-                // Inner white center
                 canvas.drawCircle(pt.x, pt.y, 2.5f * density, dotInnerPaint)
 
-                // Day text
                 val labelY = height - 8f * density
                 canvas.drawText(days[i], pt.x, labelY, textPaint)
             }
