@@ -131,11 +131,12 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvBadgeStreakStatus"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="✔ Unlocked"
-                            android:textColor="@color/primary_accent"
+                            android:text="0 / 7 days"
+                            android:textColor="@color/text_secondary"
                             android:textSize="11sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -178,11 +179,12 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvBadgeEarlyBirdStatus"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="✔ Unlocked"
-                            android:textColor="@color/primary_accent"
+                            android:text="Locked"
+                            android:textColor="@color/text_secondary"
                             android:textSize="11sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -237,13 +239,14 @@
                         android:textSize="13sp" />
 
                     <TextView
+                        android:id="@+id/tvBadgeConsistencyStatus"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:background="@drawable/bg_badge_green"
                         android:paddingHorizontal="14dp"
                         android:paddingVertical="6dp"
-                        android:text="⭐ New Badge Unlocked"
+                        android:text="0 / 5 workouts"
                         android:textColor="@color/primary"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -296,10 +299,11 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvBadgeMarathonStatus"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="32 / 42 km"
+                            android:text="0 / 42 km"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -343,10 +347,11 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvBadgeLifterStatus"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="820 / 1000 kg"
+                            android:text="0 / 1000 kg"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -388,23 +393,26 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tvBadgeAiTitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Zen Master"
+                            android:text="AI Nutrition Tracker"
                             android:textColor="@color/text_main"
                             android:textSize="15sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvBadgeAiDesc"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Complete 10 yoga or meditation sessions"
+                            android:text="Scan at least 1 meal using AI Food Scanner"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/tvBadgeAiStatus"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_pill_gray"

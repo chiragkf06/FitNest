@@ -60,7 +60,7 @@
             </FrameLayout>
         </RelativeLayout>
 
-        <!-- Segmented Category Tabs [ Gym | Home | My Plan ] -->
+        <!-- Segmented Category Tabs [ Gym | Home ] -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -69,13 +69,14 @@
 
             <TextView
                 android:id="@+id/tabGym"
-                android:layout_width="wrap_content"
-                android:layout_height="38dp"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
                 android:background="@drawable/bg_pill_green"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:paddingHorizontal="22dp"
                 android:text="Gym"
                 android:textColor="@color/white"
                 android:textSize="14sp"
@@ -83,30 +84,15 @@
 
             <TextView
                 android:id="@+id/tabHome"
-                android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:layout_marginStart="10dp"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
                 android:background="@drawable/bg_pill_gray"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:paddingHorizontal="22dp"
                 android:text="Home"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tabMyPlan"
-                android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:layout_marginStart="10dp"
-                android:background="@drawable/bg_pill_gray"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:paddingHorizontal="22dp"
-                android:text="My Plan"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp"
                 android:textStyle="bold" />

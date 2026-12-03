@@ -1,6 +1,7 @@
 package com.example.fitnest.ui.adapters
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
@@ -9,7 +10,8 @@ import com.example.fitnest.databinding.ItemLeaderboardBinding
 import com.example.fitnest.model.LeaderboardUser
 
 class LeaderboardAdapter(
-    private val users: List<LeaderboardUser>
+    private var users: List<LeaderboardUser>,
+    private val onFriendActionClick: (LeaderboardUser) -> Unit = {}
 ) : RecyclerView.Adapter<LeaderboardAdapter.ViewHolder>() {
 
     inner class ViewHolder(val binding: ItemLeaderboardBinding) :
@@ -31,7 +33,8 @@ class LeaderboardAdapter(
         holder.binding.tvRankNumber.text = user.rank.toString()
         holder.binding.tvLeaderboardName.text = user.name
         holder.binding.tvLeaderboardXP.text = user.xp
-        holder.binding.tvAvatarInitial.text = user.name.take(1)
+        val cleanName = user.name.removePrefix("You (").removeSuffix(")").trim()
+        holder.binding.tvAvatarInitial.text = cleanName.take(1).uppercase().ifEmpty { "A" }
 
         if (user.isCurrentUser) {
             holder.binding.layoutLeaderboardItem.background =
@@ -42,6 +45,8 @@ class LeaderboardAdapter(
             holder.binding.tvRankNumber.setTextColor(
                 ContextCompat.getColor(context, R.color.primary)
             )
+            holder.binding.btnFriendAction.visibility = View.GONE
+            holder.binding.btnFriendAction.setOnClickListener(null)
         } else {
             holder.binding.layoutLeaderboardItem.background =
                 ContextCompat.getDrawable(context, R.drawable.bg_pill_white)
@@ -51,8 +56,39 @@ class LeaderboardAdapter(
             holder.binding.tvRankNumber.setTextColor(
                 ContextCompat.getColor(context, R.color.text_secondary)
             )
+            holder.binding.btnFriendAction.visibility = View.VISIBLE
+            if (user.isFriend) {
+                holder.binding.btnFriendAction.text = "Friend ✓"
+                holder.binding.btnFriendAction.background =
+                    ContextCompat.getDrawable(context, R.drawable.bg_badge_green)
+                holder.binding.btnFriendAction.setTextColor(
+                    ContextCompat.getColor(context, R.color.primary)
+                )
+            } else if (user.isPendingRequest) {
+                holder.binding.btnFriendAction.text = "Requested"
+                holder.binding.btnFriendAction.background =
+                    ContextCompat.getDrawable(context, R.drawable.bg_pill_gray)
+                holder.binding.btnFriendAction.setTextColor(
+                    ContextCompat.getColor(context, R.color.text_secondary)
+                )
+            } else {
+                holder.binding.btnFriendAction.text = "+ Add"
+                holder.binding.btnFriendAction.background =
+                    ContextCompat.getDrawable(context, R.drawable.bg_pill_green)
+                holder.binding.btnFriendAction.setTextColor(
+                    ContextCompat.getColor(context, R.color.white)
+                )
+            }
+            holder.binding.btnFriendAction.setOnClickListener {
+                onFriendActionClick(user)
+            }
         }
     }
 
     override fun getItemCount(): Int = users.size
+
+    fun updateList(newUsers: List<LeaderboardUser>) {
+        users = newUsers
+        notifyDataSetChanged()
+    }
 }

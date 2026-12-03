@@ -38,22 +38,6 @@
             android:textSize="20sp"
             android:textStyle="bold" />
 
-        <FrameLayout
-            android:id="@+id/btnTopBell"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:layout_alignParentEnd="true"
-            android:layout_centerVertical="true"
-            android:background="@drawable/bg_pill_gray">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_notifications"
-                app:tint="@color/primary" />
-        </FrameLayout>
-
     </RelativeLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -80,51 +64,24 @@
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
-            <!-- Today Section -->
+            <!-- Empty state -->
             <TextView
-                android:layout_width="wrap_content"
+                android:id="@+id/tvEmptyNotifications"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                android:text="Today"
+                android:layout_marginVertical="24dp"
+                android:gravity="center"
+                android:text="No notifications yet.\nLog a meal, send friend requests, or complete a workout to see updates!"
                 android:textColor="@color/text_secondary"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textSize="14sp"
+                android:visibility="gone" />
 
-            <!-- Notif 1: Workout -->
-            <include
-                android:id="@+id/notifWorkout"
-                layout="@layout/item_notification" />
-
-            <!-- Notif 2: Achievement -->
-            <include
-                android:id="@+id/notifAchievement"
-                layout="@layout/item_notification" />
-
-            <!-- Notif 3: Leaderboard -->
-            <include
-                android:id="@+id/notifLeaderboard"
-                layout="@layout/item_notification" />
-
-            <!-- Yesterday Section -->
-            <TextView
-                android:layout_width="wrap_content"
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvNotifications"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="10dp"
-                android:text="Yesterday"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <!-- Notif 4: Meal Reminder -->
-            <include
-                android:id="@+id/notifMeal"
-                layout="@layout/item_notification" />
-
-            <!-- Notif 5: Hydration -->
-            <include
-                android:id="@+id/notifHydration"
-                layout="@layout/item_notification" />
+                android:nestedScrollingEnabled="false"
+                tools:listitem="@layout/item_notification" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

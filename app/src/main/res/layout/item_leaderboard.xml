@@ -63,4 +63,20 @@
         android:textSize="13sp"
         android:textStyle="bold" />
 
+    <!-- Add / Remove Friend Pill -->
+    <TextView
+        android:id="@+id/btnFriendAction"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:background="@drawable/bg_pill_green"
+        android:clickable="true"
+        android:focusable="true"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="5dp"
+        android:text="+ Add"
+        android:textColor="@color/white"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+
 </LinearLayout>

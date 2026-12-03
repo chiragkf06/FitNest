@@ -129,16 +129,18 @@
                     android:textSize="13sp" />
 
                 <TextView
+                    android:id="@+id/tvAvgCalories"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Avg. 2100 kcal"
+                    android:text="0 kcal"
                     android:textColor="@color/text_main"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <!-- Chart View -->
                 <com.example.fitnest.ui.views.ProgressChartView
+                    android:id="@+id/progressChartView"
                     android:layout_width="match_parent"
                     android:layout_height="180dp"
                     android:layout_marginTop="12dp" />
@@ -147,10 +149,13 @@
 
         <!-- Weight Trend Card -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardWeightTrend"
             style="@style/RoundedCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="18dp">
+            android:layout_marginBottom="18dp"
+            android:clickable="true"
+            android:focusable="true">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -158,49 +163,54 @@
                 android:orientation="vertical"
                 android:padding="18dp">
 
-                <RelativeLayout
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
                     <LinearLayout
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
+                        android:layout_marginEnd="12dp"
+                        android:layout_weight="1"
                         android:orientation="vertical">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Weight"
+                            android:text="Weight (tap to update)"
                             android:textColor="@color/text_secondary"
                             android:textSize="13sp" />
 
                         <TextView
+                            android:id="@+id/tvWeightCurrent"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="70 kg"
+                            android:text="-- kg"
                             android:textColor="@color/text_main"
                             android:textSize="18sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/tvWeightDelta"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true"
                         android:background="@drawable/bg_badge_green"
+                        android:maxLines="1"
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="4dp"
-                        android:text="-0.8 kg this month"
+                        android:text="No logs yet"
                         android:textColor="@color/primary_accent"
                         android:textSize="12sp"
                         android:textStyle="bold" />
-                </RelativeLayout>
+                </LinearLayout>
 
                 <!-- Mini weekly weight points bar -->
                 <LinearLayout
+                    android:id="@+id/layoutWeightDays"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
@@ -305,15 +315,17 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvWorkoutsCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="5"
+                        android:text="0"
                         android:textColor="@color/text_main"
                         android:textSize="24sp"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvWorkoutsPeriod"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
@@ -346,15 +358,17 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvStepsCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="74,650"
+                        android:text="0"
                         android:textColor="@color/text_main"
                         android:textSize="24sp"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvStepsPeriod"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"

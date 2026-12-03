@@ -59,31 +59,37 @@
                         android:background="@drawable/bg_circle_avatar">
 
                         <TextView
+                            android:id="@+id/tvProfileInitial"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
-                            android:text="C"
+                            android:text="A"
                             android:textColor="@color/primary"
                             android:textSize="28sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            tools:text="C" />
                     </FrameLayout>
 
                     <TextView
+                        android:id="@+id/tvProfileName"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Chirag"
+                        android:text="Athlete"
                         android:textColor="@color/text_main"
                         android:textSize="18sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        tools:text="Chirag" />
 
                     <TextView
+                        android:id="@+id/tvProfileLevel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Level 12"
+                        android:text="Level 1"
                         android:textColor="@color/text_secondary"
-                        android:textSize="13sp" />
+                        android:textSize="13sp"
+                        tools:text="Level 12" />
 
                     <!-- XP Progress -->
                     <LinearLayout
@@ -94,31 +100,37 @@
                         android:orientation="horizontal">
 
                         <ProgressBar
+                            android:id="@+id/progressLevelXp"
                             style="?android:attr/progressBarStyleHorizontal"
                             android:layout_width="0dp"
                             android:layout_height="8dp"
                             android:layout_weight="1"
-                            android:max="1500"
-                            android:progress="1250"
+                            android:max="250"
+                            android:progress="0"
                             android:progressTint="@color/primary_bright" />
 
                         <TextView
+                            android:id="@+id/tvLevelXpText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="10dp"
-                            android:text="1250 / 1500 XP"
+                            android:text="0 / 250 XP"
                             android:textColor="@color/text_secondary"
-                            android:textSize="11sp" />
+                            android:textSize="11sp"
+                            tools:text="1250 / 1500 XP" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Metrics Card (Weight, Height, BMI) -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardBodyMetrics"
                 style="@style/RoundedCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="20dp">
+                android:layout_marginBottom="20dp"
+                android:clickable="true"
+                android:focusable="true">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -137,12 +149,14 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tvProfileWeight"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="70 kg"
+                            android:text="--"
                             android:textColor="@color/text_main"
                             android:textSize="17sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            tools:text="70 kg" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -167,12 +181,14 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tvProfileHeight"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="175 cm"
+                            android:text="--"
                             android:textColor="@color/text_main"
                             android:textSize="17sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            tools:text="175 cm" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -197,20 +213,24 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tvProfileBmi"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="22.9"
+                            android:text="--"
                             android:textColor="@color/primary_accent"
                             android:textSize="17sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            tools:text="22.9" />
 
                         <TextView
+                            android:id="@+id/tvProfileBmiCategory"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="BMI (Normal)"
+                            android:text="BMI"
                             android:textColor="@color/text_secondary"
-                            android:textSize="12sp" />
+                            android:textSize="12sp"
+                            tools:text="BMI (Normal)" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

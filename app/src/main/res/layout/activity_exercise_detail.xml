@@ -30,12 +30,13 @@
             app:tint="@color/text_main" />
 
         <TextView
+            android:id="@+id/tvCategoryHeader"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
             android:text="FitNest"
             android:textColor="@color/primary"
-            android:textSize="20sp"
+            android:textSize="19sp"
             android:textStyle="bold" />
 
     </RelativeLayout>
@@ -57,17 +58,68 @@
             <com.google.android.material.card.MaterialCardView
                 style="@style/RoundedCard"
                 android:layout_width="match_parent"
-                android:layout_height="190dp"
-                android:layout_marginBottom="16dp"
+                android:layout_height="200dp"
+                android:layout_marginBottom="12dp"
+                app:cardBackgroundColor="#F8FAFC"
                 app:cardCornerRadius="16dp">
 
                 <ImageView
                     android:id="@+id/ivExerciseBanner"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/ic_exercise_bench_press" />
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ex_bench_press" />
             </com.google.android.material.card.MaterialCardView>
+
+            <!-- Exercise Stepper Row -->
+            <LinearLayout
+                android:id="@+id/layoutExerciseStepper"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnPrevExercise"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_gray"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="7dp"
+                    android:text="← Prev"
+                    android:textColor="@color/text_main"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvExerciseProgress"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="Exercise 1 of 6"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnNextExercise"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_badge_green"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="7dp"
+                    android:text="Next →"
+                    android:textColor="@color/primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <!-- Exercise Title & Tags -->
             <TextView
@@ -86,6 +138,7 @@
                 android:orientation="horizontal">
 
                 <TextView
+                    android:id="@+id/tvMuscleTag"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_badge_green"
@@ -97,6 +150,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvTypeTag"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
@@ -131,6 +185,7 @@
                     android:paddingVertical="12dp">
 
                     <TextView
+                        android:id="@+id/tvSetsCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="4"
@@ -158,6 +213,7 @@
                     android:paddingVertical="12dp">
 
                     <TextView
+                        android:id="@+id/tvRepsCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="8-12"
@@ -173,18 +229,22 @@
                         android:textSize="11sp" />
                 </LinearLayout>
 
-                <!-- Rest -->
+                <!-- Rest (Tap to start timer) -->
                 <LinearLayout
+                    android:id="@+id/btnRestTimer"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_pill_white"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center"
                     android:orientation="vertical"
                     android:paddingVertical="12dp">
 
                     <TextView
+                        android:id="@+id/tvRestSeconds"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="90s"
@@ -193,9 +253,10 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvRestLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Rest"
+                        android:text="Rest (Tap)"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -230,6 +291,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvStep1"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
@@ -259,6 +321,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvStep2"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
@@ -288,6 +351,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvStep3"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
@@ -317,6 +381,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvStep4"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
