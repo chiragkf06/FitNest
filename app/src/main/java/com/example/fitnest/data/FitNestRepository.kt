@@ -12,6 +12,7 @@ import com.example.fitnest.model.LeaderboardUser
 import com.example.fitnest.model.NotificationModel
 import com.example.fitnest.model.UserProfile
 import com.example.fitnest.model.WeightEntry
+import com.example.fitnest.network.SmtpOtpMailer
 import com.example.fitnest.utils.EmailValidator
 import com.google.firebase.FirebaseApp
 import com.google.firebase.analytics.FirebaseAnalytics
@@ -40,7 +41,11 @@ sealed class AuthResultState {
 
 sealed class PasswordResetState {
     data class EmailSent(val message: String) : PasswordResetState()
-    data class LocalResetReady(val email: String, val verificationCode: String) : PasswordResetState()
+    data class OtpSent(
+        val email: String,
+        val verificationCode: String,
+        val expiresAtMillis: Long
+    ) : PasswordResetState()
     data class Error(val message: String) : PasswordResetState()
 }
 
@@ -315,8 +320,25 @@ class FitNestRepository private constructor(context: Context) {
         if (auth == null || isFirebaseTemplatePlaceholder()) {
             session.getLocalAccount(normalizedEmail)
                 ?: return PasswordResetState.Error("No account found with this email. Please Sign Up first.")
-            val code = (100000..999999).random().toString()
-            return PasswordResetState.LocalResetReady(normalizedEmail, code)
+            val otp = SmtpOtpMailer.generateOtp()
+            val sendResult = SmtpOtpMailer.sendPasswordResetOtp(
+                recipientEmail = normalizedEmail,
+                otpCode = otp
+            )
+            return sendResult.fold(
+                onSuccess = {
+                    PasswordResetState.OtpSent(
+                        email = normalizedEmail,
+                        verificationCode = otp,
+                        expiresAtMillis = System.currentTimeMillis() + SmtpOtpMailer.OTP_VALIDITY_MS
+                    )
+                },
+                onFailure = { error ->
+                    PasswordResetState.Error(
+                        error.message ?: "Unable to send OTP email. Please try again."
+                    )
+                }
+            )
         }
 
         return try {

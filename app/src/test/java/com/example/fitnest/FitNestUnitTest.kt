@@ -7,6 +7,8 @@ import com.example.fitnest.data.WorkoutCatalog
 import com.example.fitnest.model.DailyMeal
 import com.example.fitnest.model.LeaderboardUser
 import com.example.fitnest.model.UserProfile
+import com.example.fitnest.network.OtpVerificationStatus
+import com.example.fitnest.network.SmtpOtpMailer
 import com.example.fitnest.utils.EmailValidator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -332,5 +334,27 @@ class FitNestUnitTest {
         assertTrue(protein >= 100)
         assertTrue(carbs > 0)
         assertTrue(fat >= 35)
+    }
+
+    @Test
+    fun smtpOtpMailer_generatesSixDigitOtpAndValidatesCorrectly() {
+        val otp = SmtpOtpMailer.generateOtp()
+        assertEquals(6, otp.length)
+        assertTrue(otp.all { it.isDigit() })
+
+        val now = 1_000_000L
+        val expiresAt = now + SmtpOtpMailer.OTP_VALIDITY_MS
+        assertEquals(
+            OtpVerificationStatus.VALID,
+            SmtpOtpMailer.verifyOtp(otp, otp, expiresAt, now + 10_000L)
+        )
+        assertEquals(
+            OtpVerificationStatus.INVALID,
+            SmtpOtpMailer.verifyOtp("000000", if (otp == "000000") "111111" else otp, expiresAt, now + 10_000L)
+        )
+        assertEquals(
+            OtpVerificationStatus.EXPIRED,
+            SmtpOtpMailer.verifyOtp(otp, otp, expiresAt, expiresAt + 1L)
+        )
     }
 }
